@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Flota | APARCO CARGO EXPRESS E.I.R.L{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-title-futuristic {
+        font-family: 'Orbitron', sans-serif;
+        background: linear-gradient(to right, #0084ff, var(--secondary-neon));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 2rem;
+    }
+
+    .glass-table-container {
+        background: var(--card-bg);
+        backdrop-filter: var(--glass-effect);
+        border: 1px solid var(--border-glow);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .action-btn-neon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition-fast);
+        border: 1px solid transparent;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-main);
+    }
+
+    .action-btn-neon:hover {
+        transform: translateY(-3px) scale(1.1);
+        color: var(--bg-dark);
+    }
+
+    .btn-delete:hover { 
+        background: var(--accent-neon); 
+        box-shadow: 0 0 15px var(--accent-neon); 
+        border-color: var(--accent-neon); 
+    }
+
+    .modal-content-futuristic {
+        background: var(--bg-dark);
+        border: 1px solid var(--primary-neon);
+        box-shadow: 0 0 30px var(--border-glow);
+        color: var(--text-main);
+    }
+
+    .modal-header-futuristic {
+        border-bottom: 1px solid var(--border-glow);
+        background: rgba(0, 242, 255, 0.05);
+    }
+
+    .modal-footer-futuristic {
+        border-top: 1px solid var(--border-glow);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4 animate__animated animate__fadeIn">
+    <div class="col-md-8">
+        <h1 class="page-title-futuristic">GESTIÓN DE FLOTA</h1>
+    </div>
+    <div class="col-md-4 text-end d-flex gap-2 justify-content-end">
+        <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-download me-2"></i>REPORTES
+            </button>
+            <ul class="dropdown-menu dropdown-menu-dark border-primary-neon">
+                <li><a class="dropdown-item" href="{{ url_for('reporte_pdf') }}"><i class="far fa-file-pdf me-2 text-danger"></i>Exportar PDF</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('reporte_excel') }}"><i class="far fa-file-excel me-2 text-success"></i>Exportar Excel</a></li>
+            </ul>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAgregarCamion">
+            <i class="fas fa-plus-circle me-2"></i>NUEVA UNIDAD
+        </button>
+    </div>
+</div>
+
+<div class="glass-table-container animate__animated animate__zoomIn">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>PLACA</th>
+                    <th>MODELO</th>
+                    <th>CONDUCTOR</th>
+                    <th>ADQUISICIÓN</th>
+                    <th class="text-center">ACCIONES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if camiones %}
+                    {% for camion in camiones %}
+                    <tr class="animate__animated animate__fadeInUp" style="animation-delay: calc({{ loop.index0 }} * 0.1s)">
+                        <td class="fw-bold text-primary-neon">{{ camion.placa }}</td>
+                        <td>{{ camion.modelo }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fas fa-user-circle text-secondary-neon"></i>
+                                {{ camion.conductor }}
+                            </div>
+                        </td>
+                        <td class="text-dim">{{ camion.fecha_adquisicion if camion.fecha_adquisicion else 'N/A' }}</td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="{{ url_for('editar_camion', id=camion.id) }}" 
+                                   class="action-btn-neon btn-edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{{ url_for('eliminar_camion', id=camion.id) }}" 
+                                   class="action-btn-neon btn-delete" 
+                                   onclick="return confirm('¿Confirmar desactivación de unidad?')">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="fas fa-satellite-dish fa-3x text-dim mb-3 opacity-20"></i>
+                            <p class="text-dim">SIN UNIDADES REGISTRADAS EN EL SECTOR</p>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Agregar -->
+<div class="modal fade" id="modalAgregarCamion" tabindex="-1" aria-labelledby="modalAgregarLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-futuristic">
+            <div class="modal-header modal-header-futuristic">
+                <h5 class="modal-title fw-bold" id="modalAgregarLabel" style="font-family: 'Orbitron', sans-serif;">REGISTRAR UNIDAD</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('agregar_camion') }}" method="POST">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label text-dim small text-uppercase">Placa de Rodaje</label>
+                        <input type="text" name="placa" class="form-control" placeholder="ABC-123" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-dim small text-uppercase">Modelo / Marca</label>
+                        <input type="text" name="modelo" class="form-control" placeholder="Volvo FMX" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-dim small text-uppercase">Asignar Conductor</label>
+                        <input type="text" name="conductor" class="form-control" placeholder="Nombre completo" required>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label text-dim small text-uppercase">Fecha Adquisición</label>
+                        <input type="date" name="fecha_adquisicion" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer modal-footer-futuristic">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">CANCELAR</button>
+                    <button type="submit" class="btn btn-primary px-4">CONFIRMAR REGISTRO</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
