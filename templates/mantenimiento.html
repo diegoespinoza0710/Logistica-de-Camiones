@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Mantenimiento | APARCO CARGO EXPRESS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mantenimiento.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- ===== HEADER ===== -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+    <div>
+        <h1 class="text-3xl md:text-4xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+            <i class="fas fa-wrench mr-3 text-emerald-400"></i>MANTENIMIENTO
+        </h1>
+        <p class="text-gray-400 mt-1 text-sm flex items-center gap-2">
+            <i class="fas fa-tools text-emerald-400"></i>
+            Registro de mantenimientos: aceite, filtros, llantas, frenos, etc.
+        </p>
+    </div>
+    <div class="mt-4 md:mt-0">
+        <a href="{{ url_for('agregar_mantenimiento') }}" class="btn-primary-custom">
+            <i class="fas fa-plus-circle mr-2"></i>NUEVO REGISTRO
+        </a>
+    </div>
+</div>
+
+<!-- ===== STATS SUMMARY ===== -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card">
+        <div class="stat-number">{{ registros|length }}</div>
+        <div class="stat-label">Total Registros</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number text-emerald-400">{{ registros|selectattr("tipo", "equalto", "Cambio de aceite")|list|length }}</div>
+        <div class="stat-label">Cambios Aceite</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number text-yellow-400">{{ registros|selectattr("tipo", "equalto", "Cambio de llantas")|list|length }}</div>
+        <div class="stat-label">Cambios Llantas</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number text-blue-400">{{ registros|selectattr("tipo", "equalto", "Mantenimiento preventivo")|list|length }}</div>
+        <div class="stat-label">Mant. Preventivo</div>
+    </div>
+</div>
+
+<!-- ===== TABLA DE REGISTROS ===== -->
+<div class="glass-table-container">
+    <div class="overflow-x-auto">
+        <table class="table-custom" id="tablaMantenimiento">
+            <thead>
+                <tr>
+                    <th>FECHA</th>
+                    <th>UNIDAD</th>
+                    <th>TIPO</th>
+                    <th>KILOMETRAJE</th>
+                    <th>PRÓXIMO (KM)</th>
+                    <th>ESTADO</th>
+                    <th>OBSERVACIONES</th>
+                    <th class="text-center">ACCIONES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if registros %}
+                    {% for r in registros %}
+                    {% set km_actual = r.kilometraje|int %}
+                    {% set km_proximo = r.km_proximo|int if r.km_proximo else 0 %}
+                    {% set diff = km_proximo - km_actual if km_proximo > 0 else 0 %}
+                    {% if km_proximo > 0 %}
+                        {% if km_actual >= km_proximo %}
+                            {% set estado = 'vencido' %}
+                            {% set estado_color = 'text-red-500' %}
+                        {% elif diff <= 2000 %}
+                            {% set estado = 'próximo' %}
+                            {% set estado_color = 'text-yellow-400' %}
+                        {% else %}
+                            {% set estado = 'vigente' %}
+                            {% set estado_color = 'text-emerald-400' %}
+                        {% endif %}
+                    {% else %}
+                        {% set estado = 'sin definir' %}
+                        {% set estado_color = 'text-gray-500' %}
+                    {% endif %}
+                    <tr id="row-{{ r.id }}">
+                        <td class="text-gray-500 text-sm">{{ r.fecha }}</td>
+                        <td class="font-bold text-emerald-400">{{ r.placa }}</td>
+                        <td>
+                            {% if r.tipo == 'Cambio de aceite' %}
+                                <span class="badge-tipo badge-aceite">🛢️ Aceite</span>
+                            {% elif r.tipo == 'Cambio de filtros' %}
+                                <span class="badge-tipo badge-filtros">🔧 Filtros</span>
+                            {% elif r.tipo == 'Cambio de llantas' %}
+                                <span class="badge-tipo badge-llantas">🛞 Llantas</span>
+                            {% elif r.tipo == 'Cambio de frenos' %}
+                                <span class="badge-tipo badge-frenos">🛑 Frenos</span>
+                            {% elif r.tipo == 'Mantenimiento preventivo' %}
+                                <span class="badge-tipo badge-preventivo">🔍 Preventivo</span>
+                            {% elif r.tipo == 'Mantenimiento correctivo' %}
+                                <span class="badge-tipo badge-correctivo">⚠️ Correctivo</span>
+                            elif r.tipo == 'Alineamiento y balanceo' %}
+                                <span class="badge-tipo badge-alineamiento">⚖️ Alineamiento</span>
+                            {% elif r.tipo == 'Cambio de batería' %}
+                                <span class="badge-tipo badge-bateria">🔋 Batería</span>
+                            {% else %}
+                                <span class="badge-tipo">{{ r.tipo }}</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="km-badge">{{ "{:,.0f}".format(r.kilometraje) }} km</span></td>
+                        <td class="text-gray-300">{{ "{:,.0f}".format(r.km_proximo) if r.km_proximo else 'N/A' }} km</td>
+                        <td class="{{ estado_color }} font-bold text-sm">
+                            {% if km_proximo > 0 %}
+                                {% if km_actual >= km_proximo %}
+                                    <i class="fas fa-exclamation-circle mr-1"></i>VENCIDO
+                                {% elif diff <= 2000 %}
+                                    <i class="fas fa-clock mr-1"></i>PRÓXIMO
+                                {% else %}
+                                    <i class="fas fa-check-circle mr-1"></i>VIGENTE
+                                {% endif %}
+                            {% else %}
+                                <i class="fas fa-minus-circle mr-1"></i>NO DEFINIDO
+                            {% endif %}
+                        </td>
+                        <td class="text-gray-400 text-sm">{{ r.observaciones or '-' }}</td>
+                        <td class="text-center">
+                            <div class="action-group">
+                                <a href="{{ url_for('editar_mantenimiento', id=r.id) }}" class="btn-icon btn-edit" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="btn-icon btn-delete" title="Eliminar" onclick="eliminarRegistro({{ r.id }}, '{{ r.tipo }}', '{{ r.placa }}')">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <i class="fas fa-clipboard-list text-4xl text-gray-600 mb-3"></i>
+                            <p class="text-gray-500">SIN REGISTROS DE MANTENIMIENTO</p>
+                            <a href="{{ url_for('agregar_mantenimiento') }}" class="btn-primary-custom inline-block mt-2 text-sm px-6 py-2">
+                                Crear primer registro
+                            </a>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== ALERTAS DE MANTENIMIENTO ===== -->
+<div class="alerts-section">
+    <div class="alerts-title">
+        <i class="fas fa-bell text-yellow-400"></i> ALERTAS DE MANTENIMIENTO
+    </div>
+    <div id="alertasContainer">
+        {% set alertas = [] %}
+        {% for r in registros %}
+            {% set km_actual = r.kilometraje|int %}
+            {% set km_proximo = r.km_proximo|int if r.km_proximo else 0 %}
+            {% if km_proximo > 0 %}
+                {% set diff = km_proximo - km_actual %}
+                {% if km_actual >= km_proximo %}
+                    {% set _ = alertas.append({'id': r.id, 'placa': r.placa, 'tipo': r.tipo, 'km_actual': km_actual, 'km_proximo': km_proximo, 'diff': diff, 'estado': 'vencido'}) %}
+                {% elif diff <= 2000 %}
+                    {% set _ = alertas.append({'id': r.id, 'placa': r.placa, 'tipo': r.tipo, 'km_actual': km_actual, 'km_proximo': km_proximo, 'diff': diff, 'estado': 'proximo'}) %}
+                {% elif diff <= 5000 %}
+                    {% set _ = alertas.append({'id': r.id, 'placa': r.placa, 'tipo': r.tipo, 'km_actual': km_actual, 'km_proximo': km_proximo, 'diff': diff, 'estado': 'cercano'}) %}
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+
+        {% if alertas|length > 0 %}
+            {% for alerta in alertas %}
+                {% if alerta.estado == 'vencido' %}
+                    <div class="alert-card alert-red" onclick="window.location.href='{{ url_for('editar_mantenimiento', id=alerta.id) }}'">
+                        <div>
+                            <div class="alert-placa">{{ alerta.placa }}</div>
+                            <div class="alert-tipo">{{ alerta.tipo }}</div>
+                        </div>
+                        <div class="alert-km negative">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> Vencido por {{ (alerta.km_actual - alerta.km_proximo)|abs }} km
+                        </div>
+                        <div>
+                            <span class="alert-badge badge-red">VENCIDO</span>
+                        </div>
+                    </div>
+                {% elif alerta.estado == 'proximo' %}
+                    <div class="alert-card alert-yellow" onclick="window.location.href='{{ url_for('editar_mantenimiento', id=alerta.id) }}'">
+                        <div>
+                            <div class="alert-placa">{{ alerta.placa }}</div>
+                            <div class="alert-tipo">{{ alerta.tipo }}</div>
+                        </div>
+                        <div class="alert-km warning">
+                            <i class="fas fa-clock mr-1"></i> {{ alerta.diff }} km restantes
+                        </div>
+                        <div>
+                            <span class="alert-badge badge-yellow">PRÓXIMO</span>
+                        </div>
+                    </div>
+                {% elif alerta.estado == 'cercano' %}
+                    <div class="alert-card alert-green" onclick="window.location.href='{{ url_for('editar_mantenimiento', id=alerta.id) }}'">
+                        <div>
+                            <div class="alert-placa">{{ alerta.placa }}</div>
+                            <div class="alert-tipo">{{ alerta.tipo }}</div>
+                        </div>
+                        <div class="alert-km positive">
+                            <i class="fas fa-check-circle mr-1"></i> {{ alerta.diff }} km restantes
+                        </div>
+                        <div>
+                            <span class="alert-badge badge-green">AL DÍA</span>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <div class="no-alerts">
+                <i class="fas fa-check-circle text-emerald-400 text-3xl mb-3"></i>
+                <p class="text-gray-400">No hay alertas de mantenimiento</p>
+                <span class="text-gray-500 text-sm">Todos los servicios están al día</span>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ===== MODAL DE CONFIRMACIÓN ===== -->
+<div id="modalDelete" class="modal-3d">
+    <div class="modal-content-3d">
+        <div class="modal-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <h3 class="text-red-500 text-2xl font-bold">¿ELIMINAR REGISTRO?</h3>
+        <p id="modalDeleteMessage" class="text-gray-400 my-4">Esta acción no se puede deshacer</p>
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeDeleteModal()">CANCELAR</button>
+            <button class="btn-confirm" onclick="confirmDelete()">ELIMINAR</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let deleteId = null;
+    
+    function eliminarRegistro(id, tipo, placa) {
+        deleteId = id;
+        document.getElementById('modalDeleteMessage').innerHTML = 
+            `¿Estás seguro de eliminar el registro de <strong class="text-emerald-400">${tipo}</strong> para la unidad <strong class="text-emerald-400">${placa}</strong>?<br><span class="text-gray-500 text-sm">Esta acción no se puede deshacer.</span>`;
+        document.getElementById('modalDelete').classList.add('active');
+    }
+    
+    function closeDeleteModal() {
+        document.getElementById('modalDelete').classList.remove('active');
+        deleteId = null;
+    }
+    
+    function confirmDelete() {
+        if (deleteId) {
+            const row = document.getElementById(`row-${deleteId}`);
+            if (row) {
+                row.style.transition = 'all 0.3s';
+                row.style.opacity = '0';
+                row.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    window.location.href = `/eliminar_mantenimiento/${deleteId}`;
+                }, 300);
+            } else {
+                window.location.href = `/eliminar_mantenimiento/${deleteId}`;
+            }
+        }
+        closeDeleteModal();
+    }
+    
+    // Cerrar modal con ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeDeleteModal();
+    });
+    
+    // Cerrar modal click fuera
+    document.getElementById('modalDelete').addEventListener('click', function(e) {
+        if (e.target === this) closeDeleteModal();
+    });
+</script>
+{% endblock %}

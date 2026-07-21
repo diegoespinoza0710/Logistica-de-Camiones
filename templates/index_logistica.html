@@ -1,94 +1,67 @@
 {% extends "base.html" %}
 
-{% block title %}Gestión de Flota | APARCO CARGO EXPRESS E.I.R.L{% endblock %}
+{% block title %}Gestión de Flota | APARCO CARGO EXPRESS{% endblock %}
 
 {% block extra_css %}
-<style>
-    .page-title-futuristic {
-        font-family: 'Orbitron', sans-serif;
-        background: linear-gradient(to right, #0084ff, var(--secondary-neon));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        font-weight: 800;
-        letter-spacing: 2px;
-        margin-bottom: 2rem;
-    }
-
-    .glass-table-container {
-        background: var(--card-bg);
-        backdrop-filter: var(--glass-effect);
-        border: 1px solid var(--border-glow);
-        border-radius: 20px;
-        padding: 2rem;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-    }
-
-    .action-btn-neon {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: var(--transition-fast);
-        border: 1px solid transparent;
-        background: rgba(255, 255, 255, 0.05);
-        color: var(--text-main);
-    }
-
-    .action-btn-neon:hover {
-        transform: translateY(-3px) scale(1.1);
-        color: var(--bg-dark);
-    }
-
-    .btn-delete:hover { 
-        background: var(--accent-neon); 
-        box-shadow: 0 0 15px var(--accent-neon); 
-        border-color: var(--accent-neon); 
-    }
-
-    .modal-content-futuristic {
-        background: var(--bg-dark);
-        border: 1px solid var(--primary-neon);
-        box-shadow: 0 0 30px var(--border-glow);
-        color: var(--text-main);
-    }
-
-    .modal-header-futuristic {
-        border-bottom: 1px solid var(--border-glow);
-        background: rgba(0, 242, 255, 0.05);
-    }
-
-    .modal-footer-futuristic {
-        border-top: 1px solid var(--border-glow);
-    }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index_logistica.css') }}">
 {% endblock %}
 
 {% block content %}
-<div class="row mb-4 animate__animated animate__fadeIn">
-    <div class="col-md-8">
-        <h1 class="page-title-futuristic">GESTIÓN DE FLOTA</h1>
+<!-- ===== HEADER ===== -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+    <div>
+        <h1 class="text-3xl md:text-4xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+            <i class="fas fa-truck mr-3 text-emerald-400"></i>GESTIÓN DE FLOTA
+        </h1>
+        <p class="text-gray-400 mt-1 text-sm flex items-center gap-2">
+            <i class="fas fa-route text-emerald-400"></i>
+            Administración integral de unidades, conductores y reportes inteligentes
+        </p>
     </div>
-    <div class="col-md-4 text-end d-flex gap-2 justify-content-end">
-        <div class="dropdown">
-            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="fas fa-download me-2"></i>REPORTES
+    <div class="mt-4 md:mt-0 flex flex-wrap gap-2">
+        <div class="dropdown relative">
+            <button class="btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="fas fa-download mr-2"></i>REPORTES
             </button>
-            <ul class="dropdown-menu dropdown-menu-dark border-primary-neon">
-                <li><a class="dropdown-item" href="{{ url_for('reporte_pdf') }}"><i class="far fa-file-pdf me-2 text-danger"></i>Exportar PDF</a></li>
-                <li><a class="dropdown-item" href="{{ url_for('reporte_excel') }}"><i class="far fa-file-excel me-2 text-success"></i>Exportar Excel</a></li>
+            <ul class="dropdown-menu-dark absolute right-0 mt-2 w-48 rounded-xl border border-emerald-500/30 bg-black/95 backdrop-blur-md py-2 z-50 hidden">
+                <li><a class="dropdown-item" href="{{ url_for('reporte_pdf') }}"><i class="far fa-file-pdf mr-2 text-red-500"></i>PDF</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('reporte_excel') }}"><i class="far fa-file-excel mr-2 text-emerald-400"></i>Excel</a></li>
             </ul>
         </div>
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAgregarCamion">
-            <i class="fas fa-plus-circle me-2"></i>NUEVA UNIDAD
-        </button>
+        <a href="{{ url_for('agregar_camion') }}" class="btn-primary-custom">
+            <i class="fas fa-plus-circle mr-2"></i>NUEVA UNIDAD
+        </a>
     </div>
 </div>
 
-<div class="glass-table-container animate__animated animate__zoomIn">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
+<!-- ===== TARJETAS DE RESUMEN ===== -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card-glass">
+        <div class="stat-icon"><i class="fas fa-truck"></i></div>
+        <div class="stat-number">{{ camiones|length }}</div>
+        <div class="stat-label">Unidades en flota</div>
+    </div>
+    <div class="stat-card-glass">
+        <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+        <div class="stat-number">{{ camiones|selectattr("conductor")|list|length }}</div>
+        <div class="stat-label">Conductores asignados</div>
+    </div>
+    <div class="stat-card-glass">
+        <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+        <div class="stat-number">{{ camiones|length }}</div>
+        <div class="stat-label">Unidades activas</div>
+    </div>
+    <div class="stat-card-glass">
+        <div class="stat-icon"><i class="fas fa-brain"></i></div>
+        <div class="stat-number text-emerald-400">IA</div>
+        <div class="stat-label">Monitoreo predictivo</div>
+    </div>
+</div>
+
+<!-- ===== TABLA DE CAMIONES ===== -->
+<div class="glass-table-container">
+    <div class="overflow-x-auto">
+        <table class="table-futuristic" id="tablaCamiones">
             <thead>
                 <tr>
                     <th>PLACA</th>
@@ -99,79 +72,132 @@
                 </tr>
             </thead>
             <tbody>
-                {% if camiones %}
-                    {% for camion in camiones %}
-                    <tr class="animate__animated animate__fadeInUp" style="animation-delay: calc({{ loop.index0 }} * 0.1s)">
-                        <td class="fw-bold text-primary-neon">{{ camion.placa }}</td>
-                        <td>{{ camion.modelo }}</td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="fas fa-user-circle text-secondary-neon"></i>
-                                {{ camion.conductor }}
-                            </div>
-                        </td>
-                        <td class="text-dim">{{ camion.fecha_adquisicion if camion.fecha_adquisicion else 'N/A' }}</td>
-                        <td class="text-center">
-                            <div class="d-flex justify-content-center gap-2">
-                                <a href="{{ url_for('editar_camion', id=camion.id) }}" 
-                                   class="action-btn-neon btn-edit">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <a href="{{ url_for('eliminar_camion', id=camion.id) }}" 
-                                   class="action-btn-neon btn-delete" 
-                                   onclick="return confirm('¿Confirmar desactivación de unidad?')">
-                                    <i class="fas fa-trash-alt"></i>
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
+                {% for camion in camiones %}
+                <tr data-fecha="{{ camion.fecha_adquisicion }}">
+                    <td class="font-bold text-emerald-400">{{ camion.placa }}</td>
+                    <td class="text-gray-300">{{ camion.modelo }}</td>
+                    <td class="text-gray-300">{{ camion.conductor or '<span class="text-gray-500">Sin asignar</span>'|safe }}</td>
+                    <td class="text-gray-500">{{ camion.fecha_adquisicion if camion.fecha_adquisicion else 'N/A' }}</td>
+                    <td class="text-center">
+                        <div class="action-group">
+                            <a href="{{ url_for('editar_camion', id=camion.id) }}" class="btn-icon btn-edit" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{{ url_for('eliminar_camion', id=camion.id) }}" class="btn-icon btn-delete" title="Eliminar" onclick="return confirm('¿Eliminar esta unidad?')">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
                 {% else %}
-                    <tr>
-                        <td colspan="5" class="text-center py-5">
-                            <i class="fas fa-satellite-dish fa-3x text-dim mb-3 opacity-20"></i>
-                            <p class="text-dim">SIN UNIDADES REGISTRADAS EN EL SECTOR</p>
-                        </td>
-                    </tr>
-                {% endif %}
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        <i class="fas fa-satellite-dish text-4xl text-gray-600 mb-3"></i>
+                        <p class="text-gray-500">SIN UNIDADES REGISTRADAS</p>
+                        <a href="{{ url_for('agregar_camion') }}" class="btn-primary-custom inline-block mt-2 text-sm px-6 py-2">
+                            <i class="fas fa-plus-circle mr-1"></i>Agregar primera unidad
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
 
-<!-- Modal Agregar -->
-<div class="modal fade" id="modalAgregarCamion" tabindex="-1" aria-labelledby="modalAgregarLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content modal-content-futuristic">
-            <div class="modal-header modal-header-futuristic">
-                <h5 class="modal-title fw-bold" id="modalAgregarLabel" style="font-family: 'Orbitron', sans-serif;">REGISTRAR UNIDAD</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form action="{{ url_for('agregar_camion') }}" method="POST">
-                <div class="modal-body p-4">
-                    <div class="mb-3">
-                        <label class="form-label text-dim small text-uppercase">Placa de Rodaje</label>
-                        <input type="text" name="placa" class="form-control" placeholder="ABC-123" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label text-dim small text-uppercase">Modelo / Marca</label>
-                        <input type="text" name="modelo" class="form-control" placeholder="Volvo FMX" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label text-dim small text-uppercase">Asignar Conductor</label>
-                        <input type="text" name="conductor" class="form-control" placeholder="Nombre completo" required>
-                    </div>
-                    <div class="mb-0">
-                        <label class="form-label text-dim small text-uppercase">Fecha Adquisición</label>
-                        <input type="date" name="fecha_adquisicion" class="form-control">
-                    </div>
-                </div>
-                <div class="modal-footer modal-footer-futuristic">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">CANCELAR</button>
-                    <button type="submit" class="btn btn-primary px-4">CONFIRMAR REGISTRO</button>
-                </div>
-            </form>
-        </div>
+<!-- ===== ALERTAS ===== -->
+<div class="alerts-section" id="alertasContainer">
+    <div class="alerts-title">
+        <i class="fas fa-bell text-yellow-400"></i> ALERTAS DE LA FLOTA
     </div>
+    <div id="alertasLista" class="text-gray-400">Cargando alertas...</div>
 </div>
+
+<script>
+    // ===== CALCULAR ALERTAS =====
+    function calcularAlertas() {
+        const hoy = new Date();
+        const filas = document.querySelectorAll('#tablaCamiones tbody tr');
+        let alertasHtml = '';
+        let hayAlertas = false;
+
+        filas.forEach(fila => {
+            // Saltar fila de "sin unidades"
+            if (fila.cells.length < 5) return;
+            
+            const placa = fila.cells[0]?.innerText || '';
+            const conductor = fila.cells[2]?.innerText || '';
+            const fechaStr = fila.getAttribute('data-fecha');
+
+            if (!conductor || conductor === 'Sin asignar') {
+                hayAlertas = true;
+                alertasHtml += `
+                    <div class="alert-item">
+                        <div class="alert-placa">${placa}</div>
+                        <div class="alert-message">⚠️ Conductor no asignado</div>
+                    </div>
+                `;
+            }
+
+            if (!fechaStr || fechaStr === 'N/A') {
+                hayAlertas = true;
+                alertasHtml += `
+                    <div class="alert-item">
+                        <div class="alert-placa">${placa}</div>
+                        <div class="alert-message">📅 Fecha de adquisición no registrada</div>
+                    </div>
+                `;
+            } else if (fechaStr) {
+                const partes = fechaStr.split('-');
+                if (partes.length === 3) {
+                    const fechaCamion = new Date(partes[0], partes[1]-1, partes[2]);
+                    const anios = (hoy - fechaCamion) / (1000 * 3600 * 24 * 365);
+                    if (anios >= 2) {
+                        hayAlertas = true;
+                        alertasHtml += `
+                            <div class="alert-item critical">
+                                <div class="alert-placa">${placa}</div>
+                                <div class="alert-message">🔧 Mantenimiento mayor requerido (>2 años)</div>
+                            </div>
+                        `;
+                    } else if (anios >= 1) {
+                        hayAlertas = true;
+                        alertasHtml += `
+                            <div class="alert-item">
+                                <div class="alert-placa">${placa}</div>
+                                <div class="alert-message">🔍 Revisión preventiva (1 año)</div>
+                            </div>
+                        `;
+                    }
+                }
+            }
+        });
+
+        const container = document.getElementById('alertasLista');
+        if (container) {
+            container.innerHTML = hayAlertas ? alertasHtml : `
+                <div class="no-alerts">
+                    <i class="fas fa-check-circle text-emerald-400 mr-2"></i> 
+                    No hay alertas activas. Flota en buen estado.
+                </div>
+            `;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', calcularAlertas);
+
+    // ===== DROPDOWN TOGGLE =====
+    document.querySelector('.dropdown-toggle')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        const menu = this.nextElementSibling;
+        menu.classList.toggle('hidden');
+    });
+
+    // Cerrar dropdown al hacer click fuera
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown')) {
+            document.querySelectorAll('.dropdown-menu-dark').forEach(el => el.classList.add('hidden'));
+        }
+    });
+</script>
 {% endblock %}

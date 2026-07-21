@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Mantenimiento | APARCO CARGO EXPRESS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/editar_mantenimiento.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <!-- ===== HEADER ===== -->
+    <div class="flex items-center gap-3 mb-6">
+        <a href="{{ url_for('mantenimiento') }}" class="text-emerald-400 hover:text-emerald-300 transition">
+            <i class="fas fa-arrow-left text-xl"></i>
+        </a>
+        <div>
+            <h1 class="text-3xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+                <i class="fas fa-edit mr-3 text-emerald-400"></i>EDITAR REGISTRO
+            </h1>
+            <p class="text-gray-400 text-sm mt-1">Modificar los datos del mantenimiento</p>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <!-- ===== INFO DEL REGISTRO ===== -->
+        <div class="info-alert">
+            <i class="fas fa-info-circle mr-2 text-emerald-400"></i>
+            <span class="text-gray-400">Editando:</span>
+            <strong class="text-emerald-400">
+                {% for camion in camiones %}
+                    {% if camion.id == registro.camion_id %}
+                        {{ camion.placa }}
+                    {% endif %}
+                {% endfor %}
+            </strong>
+            <span class="text-gray-400">| Tipo:</span>
+            <strong class="text-white">{{ registro.tipo }}</strong>
+        </div>
+
+        <form method="POST">
+            <!-- ===== UNIDAD Y FECHA ===== -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label class="form-label">🚛 UNIDAD <span class="text-red-500">*</span></label>
+                    <select name="camion_id" class="form-select" required>
+                        {% for camion in camiones %}
+                            <option value="{{ camion.id }}" {% if camion.id == registro.camion_id %}selected{% endif %}>
+                                {{ camion.placa }} - {{ camion.modelo }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📅 FECHA <span class="text-red-500">*</span></label>
+                    <input type="date" name="fecha" class="form-control" value="{{ registro.fecha }}" required>
+                </div>
+            </div>
+
+            <!-- ===== KILOMETRAJE Y TIPO ===== -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label class="form-label">📏 KILOMETRAJE ACTUAL <span class="text-red-500">*</span></label>
+                    <input type="number" name="kilometraje" class="form-control" id="kilometraje" value="{{ registro.kilometraje }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🔧 TIPO <span class="text-red-500">*</span></label>
+                    <select name="tipo" class="form-select" id="tipo" required>
+                        <option value="Cambio de aceite" {% if registro.tipo == 'Cambio de aceite' %}selected{% endif %}>🛢️ Cambio de aceite</option>
+                        <option value="Cambio de filtros" {% if registro.tipo == 'Cambio de filtros' %}selected{% endif %}>🔧 Cambio de filtros</option>
+                        <option value="Cambio de llantas" {% if registro.tipo == 'Cambio de llantas' %}selected{% endif %}>🛞 Cambio de llantas</option>
+                        <option value="Cambio de frenos" {% if registro.tipo == 'Cambio de frenos' %}selected{% endif %}>🛑 Cambio de frenos</option>
+                        <option value="Mantenimiento preventivo" {% if registro.tipo == 'Mantenimiento preventivo' %}selected{% endif %}>🔍 Mantenimiento preventivo</option>
+                        <option value="Mantenimiento correctivo" {% if registro.tipo == 'Mantenimiento correctivo' %}selected{% endif %}>⚠️ Mantenimiento correctivo</option>
+                        <option value="Alineamiento y balanceo" {% if registro.tipo == 'Alineamiento y balanceo' %}selected{% endif %}>⚖️ Alineamiento y balanceo</option>
+                        <option value="Cambio de batería" {% if registro.tipo == 'Cambio de batería' %}selected{% endif %}>🔋 Cambio de batería</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ===== PRÓXIMO MANTENIMIENTO ===== -->
+            <div class="form-group">
+                <label class="form-label">⏱️ PRÓXIMO MANTENIMIENTO (KM)</label>
+                <input type="number" name="km_proximo" class="form-control" id="km_proximo" value="{{ registro.km_proximo or '' }}" placeholder="Opcional - se sugerirá automáticamente">
+                <div id="suggestHint" class="suggest-hint" style="display: none;">
+                    <i class="fas fa-lightbulb text-yellow-400"></i>
+                    <span>Sugerencia: <span id="suggestValue" class="text-yellow-400 font-bold"></span></span>
+                    <span class="text-gray-500 text-xs ml-2 cursor-pointer hover:text-yellow-400" onclick="aplicarSugerencia()">[Usar sugerencia]</span>
+                </div>
+            </div>
+
+            <!-- ===== OBSERVACIONES ===== -->
+            <div class="form-group">
+                <label class="form-label">📝 OBSERVACIONES</label>
+                <textarea name="observaciones" class="form-control" rows="3">{{ registro.observaciones or '' }}</textarea>
+            </div>
+
+            <!-- ===== BOTONES ===== -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 mt-6">
+                <a href="{{ url_for('mantenimiento') }}" class="btn-secondary-custom w-full sm:w-auto px-6 py-3 text-center">
+                    <i class="fas fa-times mr-2"></i> CANCELAR
+                </a>
+                <button type="submit" class="btn-primary-custom w-full sm:w-auto px-8 py-3">
+                    <i class="fas fa-save mr-2"></i> GUARDAR CAMBIOS
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ===== SUGERIR PRÓXIMO MANTENIMIENTO =====
+    const tipoIntervals = {
+        'Cambio de aceite': 15000,
+        'Cambio de filtros': 20000,
+        'Cambio de llantas': 50000,
+        'Cambio de frenos': 40000,
+        'Mantenimiento preventivo': 10000,
+        'Mantenimiento correctivo': 0,
+        'Alineamiento y balanceo': 15000,
+        'Cambio de batería': 60000
+    };
+    
+    const kilometrajeInput = document.getElementById('kilometraje');
+    const tipoSelect = document.getElementById('tipo');
+    const kmProximoInput = document.getElementById('km_proximo');
+    const suggestHint = document.getElementById('suggestHint');
+    const suggestValue = document.getElementById('suggestValue');
+    
+    function updateSuggestion() {
+        const km = parseInt(kilometrajeInput.value);
+        const tipo = tipoSelect.value;
+        
+        if (!isNaN(km) && km > 0 && tipoIntervals[tipo] && tipoIntervals[tipo] > 0) {
+            const sugerido = km + tipoIntervals[tipo];
+            suggestValue.innerText = `${sugerido.toLocaleString()} km (${tipoIntervals[tipo].toLocaleString()} km después)`;
+            suggestHint.style.display = 'flex';
+        } else {
+            suggestHint.style.display = 'none';
+        }
+    }
+    
+    function aplicarSugerencia() {
+        const km = parseInt(kilometrajeInput.value);
+        const tipo = tipoSelect.value;
+        if (!isNaN(km) && km > 0 && tipoIntervals[tipo] && tipoIntervals[tipo] > 0) {
+            kmProximoInput.value = km + tipoIntervals[tipo];
+            suggestHint.style.opacity = '0.5';
+            setTimeout(() => {
+                suggestHint.style.opacity = '1';
+            }, 200);
+        }
+    }
+    
+    kilometrajeInput.addEventListener('input', updateSuggestion);
+    tipoSelect.addEventListener('change', updateSuggestion);
+    
+    // ===== VALIDACIÓN =====
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const km = parseInt(kilometrajeInput.value);
+        const kmProx = parseInt(kmProximoInput.value);
+        
+        if (kmProx && kmProx <= km) {
+            e.preventDefault();
+            alert('⚠️ El kilometraje próximo debe ser mayor al kilometraje actual');
+        }
+    });
+    
+    // Ejecutar sugerencia inicial si hay datos
+    setTimeout(updateSuggestion, 100);
+</script>
+{% endblock %}

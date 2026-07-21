@@ -1,138 +1,179 @@
 {% extends "base.html" %}
 
-{% block title %}Gestión de Gastos | APARCO CARGO EXPRESS E.I.R.L{% endblock %}
+{% block title %}Gestión de Gastos | APARCO CARGO EXPRESS{% endblock %}
 
 {% block extra_css %}
-<style>
-    .gasto-card {
-        border-left: 4px solid var(--primary-neon);
-        padding: 1rem;
-        margin-bottom: 1rem;
-        background: rgba(255, 255, 255, 0.02);
-        border-radius: 12px;
-        transition: var(--transition-fast);
-    }
-    .gasto-card:hover { transform: translateX(10px); background: rgba(255, 255, 255, 0.05); }
-    .gasto-monto { font-family: 'Orbitron', sans-serif; color: var(--primary-neon); font-weight: 700; }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gastos.css') }}">
 {% endblock %}
 
 {% block content %}
-<div class="row mb-4 animate__animated animate__fadeIn">
-    <div class="col-md-8">
-        <h1 class="page-title-futuristic">CONTROL FINANCIERO</h1>
+<!-- ===== HEADER ===== -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+    <div>
+        <h1 class="text-3xl md:text-4xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+            <i class="fas fa-wallet mr-3 text-emerald-400"></i>Control de Gastos
+        </h1>
+        <p class="text-gray-400 mt-1 text-sm flex items-center gap-2">
+            <i class="fas fa-chart-pie text-emerald-400"></i>
+            Gestión financiera de la flota de vehículos
+        </p>
     </div>
-    <div class="col-md-4 text-end">
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalGasto">
-            <i class="fas fa-plus-circle me-2"></i>REGISTRAR GASTO
+    <div class="mt-4 md:mt-0 flex flex-wrap gap-2">
+        <button id="btnExportExcel" class="btn-excel-custom">
+            <i class="fas fa-file-excel mr-2"></i>Exportar Excel
         </button>
+        <a href="{{ url_for('agregar_gasto') }}" class="btn-primary-custom">
+            <i class="fas fa-plus-circle mr-2"></i>Nuevo Gasto
+        </a>
     </div>
 </div>
 
-<div class="row g-4">
-    <div class="col-lg-8">
-        <div class="glass-table-container animate__animated animate__zoomIn">
-            <h4 class="mb-4 text-dim small text-uppercase">Historial de Transacciones</h4>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
+<!-- ===== TARJETAS DE RESUMEN ===== -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="stat-number" id="totalGastos">S/ 0</div>
+        <div class="stat-label">Total Gastado</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-receipt"></i></div>
+        <div class="stat-number">{{ gastos|length }}</div>
+        <div class="stat-label">Transacciones</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-calculator"></i></div>
+        <div class="stat-number" id="promedioGasto">S/ 0</div>
+        <div class="stat-label">Promedio por Gasto</div>
+    </div>
+</div>
+
+<!-- ===== TABLA + RESUMEN ===== -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Tabla de gastos -->
+    <div class="lg:col-span-2">
+        <div class="glass-table-container">
+            <div class="overflow-x-auto">
+                <table class="table-custom" id="tablaGastos">
                     <thead>
                         <tr>
                             <th>FECHA</th>
                             <th>UNIDAD</th>
                             <th>TIPO</th>
                             <th>DESCRIPCIÓN</th>
-                            <th class="text-end">MONTO</th>
+                            <th class="text-right">MONTO</th>
                             <th class="text-center">ACCIONES</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for g in gastos %}
-                        <tr class="animate__animated animate__fadeInUp">
-                            <td class="text-dim small">{{ g.fecha }}</td>
-                            <td class="fw-bold">{{ g.placa }}</td>
-                            <td><span class="badge bg-dark border border-secondary">{{ g.tipo }}</span></td>
-                            <td class="text-dim">{{ g.descripcion }}</td>
-                            <td class="text-end gasto-monto">S/ {{ "{:,.2f}".format(g.monto) }}</td>
-                            <td class="text-center">
-                                <div class="d-flex justify-content-center gap-2">
-                                    <a href="{{ url_for('editar_gasto', id=g.id) }}" 
-                                       class="action-btn-neon btn-edit" title="Editar">
-                                        <i class="fas fa-edit"></i>
+                        {% if gastos %}
+                            {% for g in gastos %}
+                            <tr>
+                                <td class="text-gray-300">{{ g.fecha }}</td>
+                                <td><span class="font-bold text-emerald-400">{{ g.placa }}</span></td>
+                                <td>
+                                    <span class="badge-gasto 
+                                        {% if g.tipo == 'Combustible' %}combustible
+                                        {% elif g.tipo == 'Mantenimiento' %}mantenimiento
+                                        {% elif g.tipo == 'Seguro' %}seguro
+                                        {% else %}otros{% endif %}">
+                                        {{ g.tipo }}
+                                    </span>
+                                </td>
+                                <td class="text-gray-300">{{ g.descripcion or '—' }}</td>
+                                <td class="text-right gasto-monto">S/ {{ "{:,.2f}".format(g.monto) }}</td>
+                                <td class="text-center">
+                                    <div class="action-buttons">
+                                        <a href="{{ url_for('editar_gasto', id=g.id) }}" class="btn-action btn-edit" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{{ url_for('eliminar_gasto', id=g.id) }}" class="btn-action btn-delete" title="Eliminar"
+                                           onclick="return confirm('¿Eliminar este gasto?')">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <i class="fas fa-wallet text-4xl text-gray-600 mb-3"></i>
+                                    <p class="text-gray-500">No hay gastos registrados</p>
+                                    <a href="{{ url_for('agregar_gasto') }}" class="btn-outline-custom inline-block mt-2">
+                                        <i class="fas fa-plus-circle mr-1"></i>Registrar primer gasto
                                     </a>
-                                    <a href="{{ url_for('eliminar_gasto', id=g.id) }}" 
-                                       class="action-btn-neon btn-delete" title="Eliminar"
-                                       onclick="return confirm('¿Eliminar este gasto?')">
-                                        <i class="fas fa-trash-alt"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
+                                </td>
+                            </tr>
+                        {% endif %}
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
-    
-    <div class="col-lg-4">
-        <div class="card-dashboard p-4 animate__animated animate__fadeInRight">
-            <h4 class="mb-4 text-dim small text-uppercase">Resumen por Unidad</h4>
-            {% for g in gastos_totales %}
-            <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded-3" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05);">
-                <div>
-                    <div class="fw-bold text-primary-neon">{{ g.placa }}</div>
-                    <small class="text-dim">Acumulado Total</small>
-                </div>
-                <div class="h5 mb-0 text-main">S/ {{ "{:,.2f}".format(g.total or 0) }}</div>
+
+    <!-- Resumen por unidad -->
+    <div class="lg:col-span-1">
+        <div class="card-summary">
+            <div class="card-header">
+                <h4><i class="fas fa-chart-pie mr-2 text-emerald-400"></i>Resumen por Unidad</h4>
             </div>
-            {% endfor %}
+            <div class="card-body p-0">
+                {% if gastos_totales %}
+                    {% for g in gastos_totales %}
+                    <div class="summary-item">
+                        <span class="summary-placa">{{ g.placa }}</span>
+                        <span class="summary-total">S/ {{ "{:,.2f}".format(g.total or 0) }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state py-6">
+                        <i class="fas fa-chart-simple text-2xl text-gray-600 mb-2"></i>
+                        <p class="text-gray-500 text-sm">Sin datos disponibles</p>
+                    </div>
+                {% endif %}
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Modal Gasto -->
-<div class="modal fade" id="modalGasto" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content modal-content-futuristic">
-            <div class="modal-header modal-header-futuristic">
-                <h5 class="modal-title fw-bold" style="font-family: 'Orbitron', sans-serif;">REGISTRAR GASTO</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <form method="POST">
-                <div class="modal-body p-4">
-                    <div class="mb-3">
-                        <label class="form-label text-dim small text-uppercase">Unidad / Camión</label>
-                        <select name="camion_id" class="form-select" required>
-                            {% for c in camiones %}
-                            <option value="{{ c.id }}">{{ c.placa }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label text-dim small text-uppercase">Tipo de Gasto</label>
-                        <select name="tipo" class="form-select" required>
-                            <option value="Combustible">Combustible</option>
-                            <option value="Repuesto">Repuesto</option>
-                            <option value="Reparación">Reparación</option>
-                            <option value="Seguro">Seguro</option>
-                            <option value="Otros">Otros</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label text-dim small text-uppercase">Monto (S/)</label>
-                        <input type="number" step="0.01" name="monto" class="form-control" placeholder="0.00" required>
-                    </div>
-                    <div class="mb-0">
-                        <label class="form-label text-dim small text-uppercase">Descripción</label>
-                        <textarea name="descripcion" class="form-control" rows="2" placeholder="Detalles del gasto..."></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer modal-footer-futuristic">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">CANCELAR</button>
-                    <button type="submit" class="btn btn-primary px-4">CONFIRMAR GASTO</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+<script>
+    // ===== CALCULAR TOTALES =====
+    {% if gastos %}
+        let total = 0;
+        {% for g in gastos %}
+            total += {{ g.monto }};
+        {% endfor %}
+        document.getElementById('totalGastos').innerText = 'S/ ' + total.toFixed(2);
+        document.getElementById('promedioGasto').innerText = 'S/ ' + (total / {{ gastos|length }}).toFixed(2);
+    {% endif %}
+
+    // ===== EXPORTAR A EXCEL =====
+    document.getElementById('btnExportExcel')?.addEventListener('click', function() {
+        let table = document.getElementById('tablaGastos');
+        let rows = table.querySelectorAll('tbody tr');
+        let data = [['FECHA', 'UNIDAD', 'TIPO', 'DESCRIPCIÓN', 'MONTO (S/)']];
+        
+        rows.forEach(row => {
+            if (row.cells.length >= 5 && !row.innerText.includes('No hay gastos registrados')) {
+                let fecha = row.cells[0]?.innerText.trim() || '';
+                let unidad = row.cells[1]?.innerText.trim() || '';
+                let tipo = row.cells[2]?.innerText.trim() || '';
+                let descripcion = row.cells[3]?.innerText.trim() || '';
+                let monto = row.cells[4]?.innerText.trim().replace('S/', '').trim() || '0';
+                data.push([fecha, unidad, tipo, descripcion, monto]);
+            }
+        });
+        
+        if (data.length > 1) {
+            let wb = XLSX.utils.book_new();
+            let ws = XLSX.utils.aoa_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, 'Gastos');
+            XLSX.writeFile(wb, `gastos_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.xlsx`);
+        } else {
+            alert('No hay datos para exportar');
+        }
+    });
+</script>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 {% endblock %}

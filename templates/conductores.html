@@ -1,159 +1,136 @@
 {% extends "base.html" %}
 
-{% block title %}Gestión de Conductores | APARCO CARGO EXPRESS E.I.R.L{% endblock %}
+{% block title %}Gestión de Conductores | APARCO CARGO EXPRESS{% endblock %}
 
 {% block extra_css %}
-<style>
-    .driver-card-neon {
-        background: var(--card-bg);
-        backdrop-filter: var(--glass-effect);
-        border: 1px solid var(--border-glow);
-        border-radius: 15px;
-        padding: 1rem;
-        transition: var(--transition-fast);
-    }
-
-    .driver-card-neon:hover {
-        border-color: var(--secondary-neon);
-        box-shadow: 0 0 15px rgba(112, 0, 255, 0.2);
-    }
-
-    .status-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        display: inline-block;
-        margin-right: 5px;
-    }
-
-    .status-active { background: #00ff88; box-shadow: 0 0 10px #00ff88; }
-    .status-warning { background: #ffaa00; box-shadow: 0 0 10px #ffaa00; }
-    .status-expired { background: var(--accent-neon); box-shadow: 0 0 10px var(--accent-neon); }
-
-    .license-tag {
-        font-family: 'Orbitron', sans-serif;
-        font-size: 0.8rem;
-        color: var(--primary-neon);
-        border: 1px solid var(--primary-neon);
-        padding: 2px 8px;
-        border-radius: 4px;
-    }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/conductores.css') }}">
 {% endblock %}
 
 {% block content %}
-<div class="row mb-4 animate__animated animate__fadeIn">
-    <div class="col-md-8">
-        <h1 class="page-title-futuristic">CENTRO DE PERSONAL</h1>
+<!-- ===== MODAL DE CONFIRMACIÓN ===== -->
+<div id="modalConfirm" class="modal-3d">
+    <div class="modal-content-3d">
+        <div class="modal-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <h3 class="text-red-500 text-2xl font-bold">¿ELIMINAR CONDUCTOR?</h3>
+        <p id="modalMessage" class="text-gray-400 my-4">Esta acción no se puede deshacer</p>
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal()">CANCELAR</button>
+            <button class="btn-confirm" onclick="confirmDelete()">ELIMINAR</button>
+        </div>
     </div>
-    <div class="col-md-4 text-end">
-        <a href="{{ url_for('agregar_conductor') }}" class="btn btn-primary">
-            <i class="fas fa-user-plus me-2"></i>NUEVO CONDUCTOR
+</div>
+
+<!-- ===== HEADER ===== -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+    <div>
+        <h1 class="text-3xl md:text-4xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+            <i class="fas fa-users mr-3 text-emerald-400"></i>CENTRO DE PERSONAL
+        </h1>
+        <p class="text-gray-400 mt-1 text-sm flex items-center gap-2">
+            <i class="fas fa-id-card text-emerald-400"></i>
+            Gestión de conductores y control de licencias
+        </p>
+    </div>
+    <div class="mt-4 md:mt-0">
+        <a href="{{ url_for('agregar_conductor') }}" class="btn-nuevo-conductor">
+            <i class="fas fa-user-plus mr-2"></i> NUEVO CONDUCTOR
         </a>
     </div>
 </div>
 
-<!-- Stats Summary -->
-<div class="row g-4 mb-5">
-    <div class="col-md-3">
-        <div class="stat-card p-4">
-            <div class="stat-number h2 mb-1">{{ total_drivers }}</div>
-            <div class="stat-label text-dim small text-uppercase">Total Personal</div>
-        </div>
+<!-- ===== STATS SUMMARY ===== -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card">
+        <div class="stat-number text-white">{{ total_drivers }}</div>
+        <div class="stat-label">Total Personal</div>
     </div>
-    <div class="col-md-3">
-        <div class="stat-card p-4">
-            <div class="stat-number h2 mb-1 text-success">{{ active_drivers }}</div>
-            <div class="stat-label text-dim small text-uppercase">Licencias Activas</div>
-        </div>
+    <div class="stat-card">
+        <div class="stat-number text-emerald-400">{{ active_drivers }}</div>
+        <div class="stat-label">Licencias Activas</div>
     </div>
-    <div class="col-md-3">
-        <div class="stat-card p-4">
-            <div class="stat-number h2 mb-1 text-warning">{{ warning_drivers }}</div>
-            <div class="stat-label text-dim small text-uppercase">Próximos a Vencer</div>
-        </div>
+    <div class="stat-card">
+        <div class="stat-number text-yellow-400">{{ warning_drivers }}</div>
+        <div class="stat-label">Próximos a Vencer</div>
     </div>
-    <div class="col-md-3">
-        <div class="stat-card p-4">
-            <div class="stat-number h2 mb-1 text-danger">{{ expired_drivers }}</div>
-            <div class="stat-label text-dim small text-uppercase">Licencias Vencidas</div>
-        </div>
+    <div class="stat-card">
+        <div class="stat-number text-red-500">{{ expired_drivers }}</div>
+        <div class="stat-label">Licencias Vencidas</div>
     </div>
 </div>
 
-<div class="glass-table-container animate__animated animate__zoomIn">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
+<!-- ===== TABLA DE CONDUCTORES ===== -->
+<div class="glass-table-container">
+    <div class="overflow-x-auto">
+        <table class="table-custom">
             <thead>
                 <tr>
                     <th>CONDUCTOR</th>
-                    <th>IDENTIFICACIÓN</th>
+                    <th>DNI</th>
                     <th>LICENCIA</th>
+                    <th>CATEGORÍA</th>
                     <th>ESTADO</th>
                     <th>VENCIMIENTO</th>
                     <th class="text-center">ACCIONES</th>
                 </tr>
             </thead>
             <tbody>
-                {% if conductores %}
+                {% if conductores and conductores|length > 0 %}
                     {% for conductor in conductores %}
-                    <tr class="animate__animated animate__fadeInUp" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                    <tr id="row-{{ conductor.id }}">
                         <td>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="nav-icon rounded-circle" style="width: 40px; height: 40px; background: rgba(112, 0, 255, 0.1); display: flex; align-items: center; justify-content: center;">
-                                    <i class="fas fa-user-tie"></i>
+                            <div class="flex items-center gap-3">
+                                <div class="avatar-icon">
+                                    <i class="fas fa-user-tie text-emerald-400"></i>
                                 </div>
                                 <div>
-                                    <div class="fw-bold">{{ conductor['nombre'] }}</div>
-                                    <small class="text-dim">{{ conductor['telefono'] }}</small>
+                                    <div class="font-bold text-white">{{ conductor.nombre }}</div>
+                                    <div class="text-gray-500 text-xs">{{ conductor.telefono }}</div>
                                 </div>
                             </div>
                         </td>
-                        <td>
-                            <div class="text-dim small">DNI: <span class="text-main">{{ conductor['dni'] }}</span></div>
-                            <div class="text-dim small">CAT: <span class="text-main">{{ conductor['categoria'] }}</span></div>
-                        </td>
-                        <td>
-                            <span class="license-tag">{{ conductor['licencia'] }}</span>
-                        </td>
+                        <td class="text-gray-300">{{ conductor.dni }}</td>
+                        <td><span class="license-tag">{{ conductor.licencia }}</span></td>
+                        <td class="text-gray-300">{{ conductor.categoria }}</td>
                         <td>
                             {% if conductor.estado == 'expired' %}
-                                <span class="status-dot status-expired"></span> <span class="text-danger small fw-bold">VENCIDA</span>
+                                <span class="status-dot status-expired"></span>
+                                <span class="text-red-500 font-semibold">VENCIDA</span>
                             {% elif conductor.estado == 'warning' %}
-                                <span class="status-dot status-warning"></span> <span class="text-warning small fw-bold">POR VENCER</span>
+                                <span class="status-dot status-warning"></span>
+                                <span class="text-yellow-400 font-semibold">POR VENCER</span>
                             {% elif conductor.estado == 'active' %}
-                                <span class="status-dot status-active"></span> <span class="text-success small fw-bold">ACTIVA</span>
+                                <span class="status-dot status-active"></span>
+                                <span class="text-emerald-400 font-semibold">ACTIVA</span>
                             {% else %}
-                                <span class="status-dot"></span> <span class="text-dim small">N/A</span>
+                                <span class="text-gray-500">N/A</span>
                             {% endif %}
                         </td>
                         <td>
-                            <div class="fw-bold">{{ conductor['vencimiento'] or 'No definida' }}</div>
+                            <div class="text-gray-300">{{ conductor.vencimiento or 'No definida' }}</div>
                             {% if conductor.dias_restantes is not none %}
-                                <small class="{% if conductor.dias_restantes < 0 %}text-danger{% elif conductor.dias_restantes <= 30 %}text-warning{% else %}text-dim{% endif %}">
-                                    {{ conductor.dias_restantes }} días restantes
-                                </small>
+                                <div class="text-xs {% if conductor.dias_restantes < 0 %}text-red-500{% elif conductor.dias_restantes <= 30 %}text-yellow-400{% else %}text-emerald-400{% endif %}">
+                                    {{ conductor.dias_restantes }} días
+                                </div>
                             {% endif %}
                         </td>
                         <td class="text-center">
-                            <div class="d-flex justify-content-center gap-2">
-                                <a href="{{ url_for('editar_conductor', id=conductor['id']) }}" class="action-btn-neon btn-edit">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <a href="{{ url_for('eliminar_conductor', id=conductor['id']) }}" 
-                                   class="action-btn-neon btn-delete" 
-                                   onclick="return confirm('¿Eliminar registro de conductor?')">
-                                    <i class="fas fa-trash-alt"></i>
-                                </a>
-                            </div>
+                            <a href="{{ url_for('editar_conductor', id=conductor.id) }}" class="action-btn-neon btn-edit" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button class="action-btn-neon btn-delete" onclick="showDeleteModal({{ conductor.id }}, '{{ conductor.nombre }}')" title="Eliminar">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
                         </td>
                     </tr>
                     {% endfor %}
                 {% else %}
                     <tr>
-                        <td colspan="6" class="text-center py-5">
-                            <i class="fas fa-user-slash fa-3x text-dim mb-3 opacity-20"></i>
-                            <p class="text-dim">SIN PERSONAL REGISTRADO EN LA BASE</p>
+                        <td colspan="7" class="text-center py-10">
+                            <i class="fas fa-user-slash text-5xl text-gray-600 mb-4"></i>
+                            <p class="text-gray-500">SIN PERSONAL REGISTRADO</p>
+                            <a href="{{ url_for('agregar_conductor') }}" class="btn-nuevo-conductor inline-block mt-4 text-sm px-6 py-2">
+                                Agregar primer conductor
+                            </a>
                         </td>
                     </tr>
                 {% endif %}
@@ -161,4 +138,74 @@
         </table>
     </div>
 </div>
+
+<!-- ===== ALERTAS DE VENCIMIENTO ===== -->
+<div class="alerts-section">
+    <div class="alerts-title">
+        <i class="fas fa-bell mr-2 text-yellow-400"></i> ALERTAS DE VENCIMIENTO DE LICENCIAS
+    </div>
+    
+    {% set alertas = conductores|selectattr("estado", "in", ["warning", "expired"])|list %}
+    {% if alertas|length > 0 %}
+        {% for alerta in alertas %}
+        <div class="alert-card {% if alerta.estado == 'expired' %}alert-red{% else %}alert-yellow{% endif %}" 
+             onclick="window.location.href='{{ url_for('editar_conductor', id=alerta.id) }}'">
+            <div>
+                <div class="alert-name">{{ alerta.nombre }}</div>
+                <div class="alert-detail">Licencia: {{ alerta.licencia }} | Vence: {{ alerta.vencimiento }}</div>
+            </div>
+            <div class="alert-days {% if alerta.estado == 'expired' %}text-red-500{% else %}text-yellow-400{% endif %}">
+                {% if alerta.estado == 'expired' %}
+                    Vencida hace {{ alerta.dias_restantes|abs }} días
+                {% else %}
+                    {{ alerta.dias_restantes }} días restantes
+                {% endif %}
+            </div>
+            <div>
+                <span class="alert-badge {% if alerta.estado == 'expired' %}badge-red{% else %}badge-yellow{% endif %}">
+                    {% if alerta.estado == 'expired' %}VENCIDA{% else %}PRÓXIMO{% endif %}
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-8">
+            <i class="fas fa-check-circle text-4xl text-emerald-400 mb-3"></i>
+            <p class="text-gray-400">No hay alertas de vencimiento</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    let deleteId = null;
+    
+    function showDeleteModal(id, nombre) {
+        deleteId = id;
+        document.getElementById('modalMessage').innerHTML = 
+            `¿Estás seguro de eliminar a <strong class="text-emerald-400">${nombre}</strong>?<br><span class="text-gray-500 text-sm">Esta acción no se puede deshacer.</span>`;
+        document.getElementById('modalConfirm').classList.add('active');
+    }
+    
+    function closeModal() {
+        document.getElementById('modalConfirm').classList.remove('active');
+        deleteId = null;
+    }
+    
+    function confirmDelete() {
+        if (deleteId) {
+            window.location.href = `/eliminar_conductor/${deleteId}`;
+        }
+        closeModal();
+    }
+    
+    // Cerrar modal con ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeModal();
+    });
+    
+    // Cerrar modal click fuera
+    document.getElementById('modalConfirm').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+</script>
 {% endblock %}

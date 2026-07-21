@@ -1,0 +1,381 @@
+/* ===== CALENDARIO CARD ===== */
+.calendario-card {
+    background: rgba(10, 10, 10, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* ===== FULLCALENDAR OVERRIDES ===== */
+.fc {
+    max-width: 100%;
+}
+
+.fc .fc-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.fc .fc-toolbar-title {
+    color: #10b981;
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.fc .fc-button {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #10b981;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 10px;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+}
+
+.fc .fc-button:hover {
+    background: rgba(16, 185, 129, 0.3);
+    transform: translateY(-1px);
+}
+
+.fc .fc-button-primary:not(:disabled):active,
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+    background: #10b981;
+    border-color: #10b981;
+    color: white;
+}
+
+.fc .fc-button-primary:focus {
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+}
+
+.fc .fc-daygrid-day {
+    background: rgba(255, 255, 255, 0.02);
+    transition: all 0.2s;
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+.fc .fc-daygrid-day:hover {
+    background: rgba(16, 185, 129, 0.05);
+}
+
+.fc .fc-day-today {
+    background: rgba(16, 185, 129, 0.08) !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+}
+
+.fc .fc-daygrid-day-number {
+    color: #9ca3af;
+    font-size: 0.8rem;
+    padding: 6px 8px;
+}
+
+.fc .fc-col-header-cell-cushion {
+    color: #10b981;
+    font-weight: 600;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 6px 0;
+}
+
+.fc .fc-daygrid-day-events {
+    min-height: 18px;
+}
+
+.fc .fc-daygrid-event {
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    margin: 1px 2px;
+}
+
+.fc .fc-daygrid-event:hover {
+    transform: scale(1.02);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.fc .fc-daygrid-event .fc-event-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fc .fc-daygrid-event .fc-event-time {
+    display: none;
+}
+
+.fc .fc-daygrid-more-link {
+    color: #10b981;
+    font-size: 0.6rem;
+    font-weight: 600;
+}
+
+/* ===== RESPONSIVE CALENDAR ===== */
+@media (max-width: 768px) {
+    .fc .fc-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+    
+    .fc .fc-toolbar .fc-toolbar-chunk {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    
+    .fc .fc-toolbar-title {
+        font-size: 0.9rem;
+        text-align: center;
+    }
+    
+    .fc .fc-button {
+        padding: 4px 10px;
+        font-size: 0.6rem;
+    }
+    
+    .fc .fc-daygrid-day-number {
+        font-size: 0.65rem;
+        padding: 3px 4px;
+    }
+    
+    .fc .fc-daygrid-event {
+        font-size: 0.55rem;
+        padding: 1px 4px;
+    }
+}
+
+@media (max-width: 480px) {
+    .fc .fc-toolbar-title {
+        font-size: 0.75rem;
+    }
+    
+    .fc .fc-button {
+        padding: 3px 8px;
+        font-size: 0.5rem;
+    }
+}
+
+/* ===== BOTÓN PRINCIPAL ===== */
+.btn-primary-custom {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: white;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    color: white;
+}
+
+/* ===== TABLA ===== */
+.glass-table-container {
+    background: rgba(10, 10, 10, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    overflow: hidden;
+}
+
+.table-custom {
+    width: 100%;
+    border-collapse: collapse;
+    color: #e0e0e0;
+}
+
+.table-custom thead th {
+    color: #10b981;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+    padding: 12px 12px;
+    text-align: left;
+}
+
+.table-custom tbody tr {
+    transition: all 0.2s;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.table-custom tbody tr:hover {
+    background: rgba(16, 185, 129, 0.05);
+}
+
+.table-custom tbody td {
+    padding: 12px 12px;
+    vertical-align: middle;
+}
+
+/* ===== BADGES ===== */
+.badge-estado {
+    padding: 3px 14px;
+    border-radius: 30px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+}
+
+.badge-pendiente {
+    background: rgba(251, 191, 36, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.badge-aprobado {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.badge-rechazado {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.badge-motivo {
+    padding: 3px 14px;
+    border-radius: 30px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+}
+
+.badge-vacaciones {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.badge-medico {
+    background: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.badge-personal {
+    background: rgba(139, 92, 246, 0.15);
+    color: #8b5cf6;
+    border: 1px solid rgba(139, 92, 246, 0.2);
+}
+
+.badge-otros {
+    background: rgba(107, 114, 128, 0.15);
+    color: #9ca3af;
+    border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+/* ===== ACTION BUTTONS ===== */
+.action-group {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.btn-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    color: #9ca3af;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.btn-icon:hover {
+    transform: translateY(-2px);
+}
+
+.btn-edit:hover {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.btn-delete:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6b7280;
+}
+
+.empty-state i {
+    display: block;
+}
+
+/* ===== SCROLLBAR DEL CALENDARIO ===== */
+.fc-scrollgrid {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.fc-scrollgrid::-webkit-scrollbar {
+    width: 4px;
+}
+
+.fc-scrollgrid::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.fc-scrollgrid::-webkit-scrollbar-thumb {
+    background: #10b981;
+    border-radius: 4px;
+}
+
+/* ===== RESPONSIVE TABLE ===== */
+@media (max-width: 768px) {
+    .glass-table-container {
+        padding: 0.8rem;
+    }
+    .table-custom thead th {
+        font-size: 0.5rem;
+        padding: 8px 6px;
+    }
+    .table-custom tbody td {
+        padding: 8px 6px;
+        font-size: 0.75rem;
+    }
+    .badge-estado, .badge-motivo {
+        font-size: 0.5rem;
+        padding: 2px 10px;
+    }
+}

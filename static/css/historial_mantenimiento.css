@@ -1,0 +1,228 @@
+/* ===== BOTÓN PRINCIPAL ===== */
+.btn-primary-custom {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: white;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+    color: white;
+}
+
+/* ===== TABLA ===== */
+.glass-table-container {
+    background: rgba(10, 10, 10, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    transition: all 0.3s;
+}
+
+.glass-table-container:hover {
+    border-color: rgba(16, 185, 129, 0.4);
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.05);
+}
+
+.table-custom {
+    width: 100%;
+    border-collapse: collapse;
+    color: #e0e0e0;
+}
+
+.table-custom thead th {
+    color: #10b981;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+    padding: 12px 12px;
+    text-align: left;
+}
+
+.table-custom tbody tr {
+    transition: all 0.3s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+.table-custom tbody tr:hover {
+    background: rgba(16, 185, 129, 0.05);
+}
+
+.table-custom tbody td {
+    padding: 12px 12px;
+    vertical-align: middle;
+}
+
+/* ===== PARAM BADGES ===== */
+.param-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.param-badge {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    font-size: 0.65rem;
+    padding: 3px 12px;
+    border-radius: 30px;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.param-badge:hover {
+    background: rgba(16, 185, 129, 0.15);
+    transform: translateY(-1px);
+}
+
+/* ===== BADGE RESULTADO ===== */
+.badge-resultado {
+    padding: 5px 16px;
+    border-radius: 30px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.badge-exito {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.badge-peligro {
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    animation: pulsePeligro 2s infinite;
+}
+
+@keyframes pulsePeligro {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* ===== ACTION BUTTON ===== */
+.btn-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    color: #9ca3af;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.btn-icon:hover {
+    transform: translateY(-2px);
+}
+
+.btn-delete:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* ===== STAT CARD RESUMEN ===== */
+.stat-card-resumen {
+    background: rgba(10, 10, 10, 0.92);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 16px;
+    padding: 1.2rem 1.5rem;
+    transition: all 0.3s;
+}
+
+.stat-card-resumen:hover {
+    border-color: rgba(16, 185, 129, 0.4);
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.05);
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6b7280;
+}
+
+.empty-state i {
+    display: block;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .glass-table-container {
+        padding: 0.8rem;
+    }
+    
+    .table-custom thead th {
+        font-size: 0.5rem;
+        padding: 8px 6px;
+    }
+    
+    .table-custom tbody td {
+        padding: 8px 6px;
+        font-size: 0.75rem;
+    }
+    
+    .param-badge {
+        font-size: 0.55rem;
+        padding: 2px 8px;
+    }
+    
+    .badge-resultado {
+        font-size: 0.55rem;
+        padding: 3px 10px;
+    }
+    
+    .stat-card-resumen {
+        padding: 1rem;
+    }
+    
+    .stat-card-resumen .flex-wrap {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .param-badges {
+        gap: 4px;
+    }
+    
+    .param-badge {
+        font-size: 0.5rem;
+        padding: 2px 6px;
+    }
+    
+    .badge-resultado {
+        font-size: 0.5rem;
+        padding: 2px 8px;
+    }
+}

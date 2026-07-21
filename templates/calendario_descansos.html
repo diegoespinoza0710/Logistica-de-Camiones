@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Calendario de Descansos | APARCO CARGO EXPRESS{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/calendario_descansos.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- ===== HEADER ===== -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+    <div>
+        <h1 class="text-3xl md:text-4xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+            <i class="fas fa-calendar-alt mr-3 text-emerald-400"></i>CALENDARIO DE DESCANSOS
+        </h1>
+        <p class="text-gray-400 mt-1 text-sm flex items-center gap-2">
+            <i class="fas fa-umbrella-beach text-emerald-400"></i>
+            Gestión de vacaciones, permisos y descansos de conductores
+        </p>
+    </div>
+    <div class="mt-4 md:mt-0">
+        <a href="{{ url_for('agregar_descanso') }}" class="btn-primary-custom">
+            <i class="fas fa-plus-circle mr-2"></i>NUEVO DESCANSO
+        </a>
+    </div>
+</div>
+
+<!-- ===== CALENDARIO ===== -->
+<div class="calendario-card">
+    <div id="calendar"></div>
+</div>
+
+<!-- ===== LISTA DE DESCANSOS ===== -->
+<div class="glass-table-container">
+    <div class="flex items-center justify-between mb-4">
+        <h4 class="text-emerald-400 font-['Orbitron'] text-lg flex items-center gap-2">
+            <i class="fas fa-list"></i> LISTA DE DESCANSOS
+        </h4>
+        <span class="text-gray-500 text-sm">{{ descansos|length }} registros</span>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>CONDUCTOR</th>
+                    <th>FECHA INICIO</th>
+                    <th>FECHA FIN</th>
+                    <th>MOTIVO</th>
+                    <th>ESTADO</th>
+                    <th>OBSERVACIONES</th>
+                    <th class="text-center">ACCIONES</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if descansos %}
+                    {% for d in descansos %}
+                    <tr>
+                        <td class="font-bold text-emerald-400">{{ d.conductor_nombre }}</td>
+                        <td class="text-gray-300">{{ d.fecha_inicio }}</td>
+                        <td class="text-gray-300">{{ d.fecha_fin }}</td>
+                        <td>
+                            <span class="badge-motivo 
+                                {% if d.motivo == 'Vacaciones' %}badge-vacaciones
+                                {% elif d.motivo == 'Médico' %}badge-medico
+                                {% elif d.motivo == 'Personal' %}badge-personal
+                                {% else %}badge-otros{% endif %}">
+                                {{ d.motivo }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge-estado 
+                                {% if d.estado == 'Pendiente' %}badge-pendiente
+                                {% elif d.estado == 'Aprobado' %}badge-aprobado
+                                {% else %}badge-rechazado{% endif %}">
+                                {{ d.estado }}
+                            </span>
+                        </td>
+                        <td class="text-gray-400 text-sm">{{ d.observaciones or '-' }}</td>
+                        <td class="text-center">
+                            <div class="action-group">
+                                <a href="{{ url_for('editar_descanso', id=d.id) }}" class="btn-icon btn-edit" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{{ url_for('eliminar_descanso', id=d.id) }}" class="btn-icon btn-delete" title="Eliminar" onclick="return confirm('¿Eliminar este descanso?')">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i class="fas fa-calendar-day text-4xl text-gray-600 mb-3"></i>
+                            <p class="text-gray-500">NO HAY DESCANSOS REGISTRADOS</p>
+                            <a href="{{ url_for('agregar_descanso') }}" class="btn-primary-custom inline-block mt-2 text-sm px-6 py-2">
+                                Agregar primer descanso
+                            </a>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ===== SCRIPTS ===== -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/es.js"></script>
+<script>
+    // ===== CARGAR DESCANSOS DESDE API =====
+    async function cargarDescansos() {
+        try {
+            const response = await fetch('/api/descansos');
+            const data = await response.json();
+            return data.descansos || [];
+        } catch (error) {
+            console.error('Error cargando descansos:', error);
+            return [];
+        }
+    }
+    
+    // ===== INICIALIZAR CALENDARIO =====
+    document.addEventListener('DOMContentLoaded', async function() {
+        const descansos = await cargarDescansos();
+        
+        // Mapeo de colores por estado
+        const colores = {
+            'Pendiente': '#fbbf24',
+            'Aprobado': '#10b981',
+            'Rechazado': '#ef4444'
+        };
+        
+        // Mapeo de colores por motivo
+        const coloresMotivo = {
+            'Vacaciones': '#10b981',
+            'Médico': '#3b82f6',
+            'Personal': '#8b5cf6',
+            'Otros': '#6b7280'
+        };
+        
+        const eventos = descansos.map(d => {
+            let color = colores[d.estado] || '#10b981';
+            
+            let endDate = d.fecha_fin;
+            if (endDate) {
+                const end = new Date(endDate);
+                end.setDate(end.getDate() + 1);
+                endDate = end.toISOString().split('T')[0];
+            }
+            
+            return {
+                id: d.id,
+                title: `${d.conductor}`,
+                start: d.fecha_inicio,
+                end: endDate,
+                color: color,
+                borderColor: color,
+                textColor: '#ffffff',
+                extendedProps: {
+                    conductor: d.conductor,
+                    motivo: d.motivo,
+                    estado: d.estado
+                }
+            };
+        });
+        
+        const calendarEl = document.getElementById('calendar');
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            locale: 'es',
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek'
+            },
+            height: 'auto',
+            contentHeight: 480,
+            events: eventos,
+            eventDidMount: function(info) {
+                const tooltip = `${info.event.extendedProps.conductor} - ${info.event.extendedProps.motivo} (${info.event.extendedProps.estado})`;
+                info.el.setAttribute('title', tooltip);
+                
+                // Badge de estado en el evento
+                const estado = info.event.extendedProps.estado;
+                const badge = document.createElement('span');
+                badge.className = 'event-badge';
+                badge.textContent = estado;
+                badge.style.cssText = `
+                    position: absolute;
+                    bottom: 2px;
+                    right: 4px;
+                    font-size: 0.45rem;
+                    padding: 1px 6px;
+                    border-radius: 10px;
+                    background: rgba(0,0,0,0.7);
+                    color: white;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.3px;
+                `;
+                info.el.style.position = 'relative';
+                info.el.appendChild(badge);
+            },
+            eventClick: function(info) {
+                window.location.href = `/editar_descanso/${info.event.id}`;
+            },
+            datesSet: function() {
+                // Ajustar tamaño después de cambiar vista
+                calendar.updateSize();
+            }
+        });
+        calendar.render();
+        
+        // ===== AJUSTAR TAMAÑO DEL CALENDARIO =====
+        function ajustarCalendario() {
+            const container = document.querySelector('.calendario-card');
+            const width = container.clientWidth;
+            
+            if (width < 640) {
+                calendar.changeView('dayGridMonth');
+                calendar.setOption('headerToolbar', {
+                    left: 'prev,next',
+                    center: 'title',
+                    right: 'today'
+                });
+            } else {
+                calendar.setOption('headerToolbar', {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek'
+                });
+            }
+            calendar.updateSize();
+        }
+        
+        window.addEventListener('resize', ajustarCalendario);
+        setTimeout(ajustarCalendario, 300);
+    });
+</script>
+{% endblock %}

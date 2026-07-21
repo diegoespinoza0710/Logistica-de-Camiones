@@ -1,0 +1,229 @@
+/* ===== LOGIN CARD ===== */
+.login-card {
+    background: #0a0a0a !important;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    position: relative;
+}
+
+/* ===== LOGO ===== */
+.logo-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.3);
+}
+
+.company-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #10b981;
+    letter-spacing: 1.5px;
+}
+
+.company-sub {
+    font-size: 0.7rem;
+    color: #9ca3af;
+    letter-spacing: 3px;
+    margin-top: 2px;
+    font-weight: 500;
+}
+
+/* ===== TYPED ===== */
+.typed-container {
+    text-align: center;
+    margin: 1rem 0 1.5rem 0;
+    padding: 0.4rem 1rem;
+    background: rgba(16, 185, 129, 0.08);
+    border-radius: 50px;
+    border: 1px solid rgba(16, 185, 129, 0.1);
+}
+
+.typed-text {
+    font-size: 0.8rem;
+    color: #10b981;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+/* ===== FORM ===== */
+.form-group {
+    margin-bottom: 1.2rem;
+}
+
+.form-label {
+    display: block;
+    color: #10b981;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 0.4rem;
+    font-weight: 700;
+}
+
+.input-group-custom {
+    position: relative;
+}
+
+.input-group-custom i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #10b981;
+    font-size: 0.9rem;
+    z-index: 2;
+}
+
+.form-control-custom {
+    width: 100%;
+    background: #111111;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 12px;
+    padding: 12px 14px 12px 42px;
+    color: white;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+}
+
+.form-control-custom:focus {
+    outline: none;
+    border-color: #10b981;
+    background: #161616;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+}
+
+.form-control-custom::placeholder {
+    color: #555555;
+}
+
+/* ===== BUTTON ===== */
+.btn-login {
+    width: 100%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    color: white;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 0.5rem;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+}
+
+/* ===== ALERT ===== */
+.alert-custom {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #f87171;
+}
+
+/* ===== FOOTER ===== */
+.footer-text {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.6rem;
+    color: #555555;
+    letter-spacing: 1px;
+}
+
+/* ===== ANIMATION TEXT ===== */
+.animation-text {
+    position: absolute;
+    z-index: 20;
+    text-align: center;
+    pointer-events: none;
+    bottom: 8%;
+    left: 0;
+    right: 0;
+}
+
+.animation-text h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #001a0d;
+    margin-bottom: 0.5rem;
+    letter-spacing: 5px;
+    display: inline-block;
+    animation: neonPulse 2.5s infinite ease-in-out;
+}
+
+.animation-text p {
+    color: #444444;
+    letter-spacing: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+@keyframes neonPulse {
+    0% {
+        text-shadow: 
+            0 0 4px rgba(16, 185, 129, 0.2),
+            0 0 10px rgba(16, 185, 129, 0.3);
+        color: #001a0d;
+    }
+    50% {
+        text-shadow: 
+            0 0 10px rgba(16, 185, 129, 0.6),
+            0 0 20px rgba(16, 185, 129, 0.8),
+            0 0 30px rgba(16, 185, 129, 0.9);
+        color: #003d24;
+    }
+    100% {
+        text-shadow: 
+            0 0 4px rgba(16, 185, 129, 0.2),
+            0 0 10px rgba(16, 185, 129, 0.3);
+        color: #001a0d;
+    }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+    #interactiveZone {
+        display: none !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 1.5rem 1.2rem;
+    }
+    .company-name {
+        font-size: 1.2rem;
+    }
+    .logo-icon {
+        width: 56px;
+        height: 56px;
+    }
+    .logo-icon i {
+        font-size: 1.5rem;
+    }
+    .animation-text h1 {
+        font-size: 1.2rem;
+    }
+}

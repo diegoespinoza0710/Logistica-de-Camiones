@@ -1,0 +1,253 @@
+/* ===== STAT CARDS ===== */
+.stat-card {
+    background: rgba(10, 10, 10, 0.92);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.15), transparent);
+    transition: left 0.6s;
+}
+
+.stat-card:hover::before {
+    left: 100%;
+}
+
+.stat-card:hover {
+    border-color: #10b981;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(16, 185, 129, 0.2);
+}
+
+.stat-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    color: #10b981;
+}
+
+.stat-value {
+    font-size: 2.2rem;
+    font-weight: 900;
+    font-family: 'Orbitron', monospace;
+    color: white;
+}
+
+.stat-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #9ca3af;
+    font-weight: 500;
+    margin-top: 4px;
+}
+
+/* ===== PREDICTION CARD ===== */
+.prediction-card {
+    background: rgba(10, 10, 10, 0.9);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 16px;
+    padding: 24px;
+    transition: all 0.3s;
+    backdrop-filter: blur(4px);
+}
+
+.prediction-card:hover {
+    border-color: rgba(16, 185, 129, 0.4);
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1);
+}
+
+/* ===== FORMULARIOS ===== */
+.form-control-custom {
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: white;
+    width: 100%;
+    transition: all 0.3s;
+    font-size: 0.9rem;
+}
+
+.form-control-custom:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+    background: rgba(0, 0, 0, 0.9);
+}
+
+.form-control-custom option {
+    background: #0a0a0a;
+    color: white;
+}
+
+.form-label {
+    color: #10b981;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    display: block;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: none;
+    border-radius: 40px;
+    padding: 12px 24px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    transition: all 0.3s;
+    color: white;
+    font-size: 0.85rem;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+    letter-spacing: 2px;
+}
+
+/* ===== GASTOS ===== */
+.gasto-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+}
+
+.gasto-item:last-child {
+    border-bottom: none;
+}
+
+.gasto-placa {
+    font-weight: 700;
+    color: #10b981;
+    font-size: 0.95rem;
+}
+
+.gasto-monto {
+    font-family: 'Orbitron', monospace;
+    color: #fbbf24;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+/* ===== ALERTAS ===== */
+.alerts-table {
+    background: rgba(10, 10, 10, 0.9);
+    border-radius: 16px;
+    padding: 20px 24px;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.alert-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+
+.alert-row:hover {
+    transform: translateX(4px);
+}
+
+.alert-green {
+    background: rgba(16, 185, 129, 0.08);
+    border-left: 3px solid #10b981;
+}
+
+.alert-yellow {
+    background: rgba(251, 191, 36, 0.08);
+    border-left: 3px solid #fbbf24;
+}
+
+.alert-red {
+    background: rgba(239, 68, 68, 0.08);
+    border-left: 3px solid #ef4444;
+    animation: pulseRed 2s infinite;
+}
+
+@keyframes pulseRed {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.alert-placa {
+    font-weight: 700;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.alert-message {
+    font-size: 0.8rem;
+    color: #9ca3af;
+}
+
+.badge-status {
+    padding: 2px 12px;
+    border-radius: 20px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-green {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-yellow {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.badge-red {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .stat-card {
+        padding: 14px 10px;
+    }
+    .stat-value {
+        font-size: 1.6rem;
+    }
+    .stat-icon {
+        font-size: 1.5rem;
+    }
+    .prediction-card {
+        padding: 16px;
+    }
+    .alerts-table {
+        padding: 16px;
+    }
+}

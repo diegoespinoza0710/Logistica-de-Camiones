@@ -1,130 +1,277 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - APARCO CARGO EXPRESS E.I.R.L.</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        body {
-            background-color: #f8f9fa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .header {
-            background: linear-gradient(135deg, #2c3e50, #3498db);
-            color: white;
-            border-radius: 8px;
-            padding: 25px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        .card-custom {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        .card-header {
-            background: #2c3e50;
-            color: white;
-            font-weight: 600;
-            border-radius: 12px 12px 0 0;
-        }
-        .btn-back {
-            background-color: #3498db;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 20px;
-            font-weight: 500;
-            transition: 0.3s;
-        }
-        .btn-back:hover {
-            background-color: #2980b9;
-        }
-        .watermark {
-            position: fixed;
-            bottom: 10px;
-            right: 15px;
-            font-size: 14px;
-            color: rgba(44, 62, 80, 0.4);
-            font-weight: bold;
-        }
-    </style>
-</head>
-<body>
-    <div class="container py-4">
-        <!-- Encabezado -->
-        <div class="header">
-            <h1><i class="fas fa-chart-line me-2"></i> Dashboard</h1>
-            <p class="lead">Resumen general de la flota</p>
-        </div>
+{% extends "base.html" %}
 
-        <!-- Botón volver -->
-        <div class="mb-4 text-start">
-            <a href="/" class="btn-back"><i class="fas fa-arrow-left me-2"></i>Volver al Lobby</a>
-        </div>
+{% block title %}Dashboard | APARCO CARGO EXPRESS{% endblock %}
 
-        <!-- Gráficos -->
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="card card-custom">
-                    <div class="card-header">Camiones por Estado</div>
-                    <div class="card-body">
-                        <canvas id="estadoChart"></canvas>
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- ===== HEADER ===== -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
+    <div>
+        <h1 class="text-3xl md:text-4xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+            <i class="fas fa-chart-line mr-3 text-emerald-400"></i>Panel de Control
+        </h1>
+        <p class="text-gray-400 mt-1 text-sm flex items-center gap-2">
+            <i class="fas fa-user-astronaut text-emerald-400"></i>
+            Sistema de Monitoreo Predictivo v3.0
+        </p>
+    </div>
+    <div class="mt-4 md:mt-0 flex items-center gap-3">
+        <span class="text-xs text-gray-500 bg-black/50 px-3 py-1 rounded-full border border-emerald-500/20">
+            <i class="fas fa-circle text-emerald-400 text-[6px] mr-1"></i> Online
+        </span>
+        <button onclick="cargarAlertas()" class="text-emerald-400 hover:text-emerald-300 transition text-sm bg-black/30 px-4 py-2 rounded-full border border-emerald-500/30 hover:border-emerald-400">
+            <i class="fas fa-sync-alt mr-1"></i> Actualizar
+        </button>
+    </div>
+</div>
+
+<!-- ===== NOTIFICACIONES ===== -->
+{% if notificaciones %}
+<div class="mb-6 bg-black/40 border border-emerald-500/20 rounded-2xl p-4">
+    <h5 class="text-emerald-400 font-bold mb-3 flex items-center gap-2">
+        <i class="fas fa-bell text-yellow-400"></i> Notificaciones del Sistema
+    </h5>
+    {% for notif in notificaciones %}
+    <div class="flex items-start gap-3 bg-black/30 rounded-xl px-4 py-3 mb-2 border-l-4 border-yellow-500">
+        <i class="fas fa-exclamation-triangle text-yellow-500 mt-1"></i>
+        <span class="text-gray-300 text-sm">{{ notif }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ===== TARJETAS DE ESTADÍSTICAS ===== -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-truck"></i></div>
+        <div class="stat-value" id="flotaCount">0</div>
+        <div class="stat-label">Unidades en Flota</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-value" id="conductoresCount">0</div>
+        <div class="stat-label">Conductores Activos</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-value" id="alertasCount">0</div>
+        <div class="stat-label">Alertas Activas</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-brain"></i></div>
+        <div class="stat-value text-emerald-400">IA</div>
+        <div class="stat-label">Predictivo Activo</div>
+    </div>
+</div>
+
+<!-- ===== FILA PRINCIPAL ===== -->
+<div class="grid grid-cols-1 lg:grid-cols-7 gap-6 mb-6">
+    <!-- COLUMNA IZQUIERDA: Análisis Predictivo -->
+    <div class="lg:col-span-4 prediction-card">
+        <h4 class="flex items-center gap-2 text-emerald-400 font-['Orbitron'] text-lg mb-4">
+            <i class="fas fa-brain"></i> Análisis Predictivo de Mantenimiento
+        </h4>
+        <form method="POST">
+            <div class="space-y-4">
+                <div>
+                    <label class="form-label">Seleccionar Unidad</label>
+                    <select name="camion_id" class="form-control-custom" required>
+                        {% for c in camiones %}
+                        <option value="{{ c.id }}">{{ c.placa }} - {{ c.modelo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label">Kilometraje (km)</label>
+                        <input type="number" step="any" name="kilometraje" class="form-control-custom" placeholder="Ej: 15000" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Consumo Combustible</label>
+                        <input type="number" step="any" name="combustible" class="form-control-custom" placeholder="Ej: 85" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Averías Registradas</label>
+                        <input type="number" step="any" name="averias" class="form-control-custom" placeholder="Ej: 3" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Nivel de Carga (%)</label>
+                        <input type="number" step="any" name="carga" class="form-control-custom" placeholder="Ej: 75" required>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="form-label">Rutas Realizadas</label>
+                        <input type="number" step="any" name="rutas" class="form-control-custom" placeholder="Ej: 12" required>
                     </div>
                 </div>
+                <button type="submit" class="btn-primary w-full">
+                    <i class="fas fa-microchip mr-2"></i> ANALIZAR CON IA
+                </button>
             </div>
-            
-            <div class="col-md-6">
-                <div class="card card-custom">
-                    <div class="card-header">Mantenimientos por Mes</div>
-                    <div class="card-body">
-                        <canvas id="mantenimientoChart"></canvas>
-                    </div>
-                </div>
-            </div>
+        </form>
+        {% if resultado %}
+        <div class="mt-4 text-center p-4 rounded-xl {% if resultado == 'Estado Normal' %}bg-emerald-500/10 border border-emerald-500/30{% else %}bg-yellow-500/10 border border-yellow-500/30{% endif %}">
+            <i class="fas {% if resultado == 'Estado Normal' %}fa-check-circle text-emerald-400{% else %}fa-exclamation-triangle text-yellow-400{% endif %} mr-2"></i>
+            <span class="{% if resultado == 'Estado Normal' %}text-emerald-400{% else %}text-yellow-400{% endif %} font-bold">{{ resultado }}</span>
         </div>
+        {% endif %}
     </div>
 
-    <!-- Marca de agua -->
-    <div class="watermark">APARCO CARGO EXPRESS E.I.R.L.</div>
+    <!-- COLUMNA DERECHA: Gastos -->
+    <div class="lg:col-span-3 prediction-card">
+        <div class="flex items-center justify-between mb-4">
+            <h4 class="flex items-center gap-2 text-emerald-400 font-['Orbitron'] text-lg">
+                <i class="fas fa-dollar-sign"></i> Gastos por Unidad
+            </h4>
+            <button onclick="cargarGastos()" class="text-emerald-400 hover:text-emerald-300 text-sm bg-black/30 px-3 py-1 rounded-full border border-emerald-500/30">
+                <i class="fas fa-sync-alt mr-1"></i>
+            </button>
+        </div>
+        <div id="gastosContainer">
+            {% if gastos_totales %}
+                {% for gasto in gastos_totales %}
+                <div class="gasto-item">
+                    <div>
+                        <div class="gasto-placa">{{ gasto.placa }}</div>
+                        <div class="text-gray-500 text-xs">Total acumulado</div>
+                    </div>
+                    <div class="gasto-monto">S/ {{ "{:,.2f}".format(gasto.total or 0) }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-wallet text-4xl mb-3 opacity-20"></i>
+                    <p>No hay gastos registrados</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
 
-    <script>
-        // Ejemplo de datos (luego se pueden pasar desde Flask con Jinja)
-        const estadoData = {
-            labels: ["Operativos", "En mantenimiento", "Inactivos"],
-            datasets: [{
-                data: [8, 3, 2],
-                backgroundColor: ["#27ae60", "#f39c12", "#e74c3c"]
-            }]
+<!-- ===== ALERTAS DE LA FLOTA ===== -->
+<div class="alerts-table">
+    <div class="flex items-center justify-between mb-4">
+        <h4 class="flex items-center gap-2 text-emerald-400 font-['Orbitron'] text-lg">
+            <i class="fas fa-bell"></i> ALERTAS DE LA FLOTA
+        </h4>
+        <button onclick="cargarAlertas()" class="text-emerald-400 hover:text-emerald-300 text-sm bg-black/30 px-3 py-1 rounded-full border border-emerald-500/30">
+            <i class="fas fa-sync-alt mr-1"></i> Actualizar
+        </button>
+    </div>
+    <div id="alertasLista">
+        <div class="text-center py-8 text-gray-500">
+            <i class="fas fa-spinner fa-spin mr-2"></i> Cargando alertas...
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== ANIMACIÓN DE NÚMEROS ==========
+    function animateNumber(element, start, end, duration) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            element.innerText = Math.floor(progress * (end - start) + start);
+            if (progress < 1) window.requestAnimationFrame(step);
         };
-
-        const mantenimientoData = {
-            labels: ["Enero", "Febrero", "Marzo", "Abril", "Mayo"],
-            datasets: [{
-                label: "Mantenimientos",
-                data: [2, 5, 3, 4, 6],
-                backgroundColor: "#3498db"
-            }]
-        };
-
-        new Chart(document.getElementById("estadoChart"), {
-            type: "doughnut",
-            data: estadoData
-        });
-
-        new Chart(document.getElementById("mantenimientoChart"), {
-            type: "bar",
-            data: mantenimientoData,
-            options: {
-                scales: {
-                    y: { beginAtZero: true }
-                }
+        window.requestAnimationFrame(step);
+    }
+    
+    const flotaCount = {{ camiones|length if camiones else 0 }};
+    const alertasCount = {{ alertas_detalle|length if alertas_detalle else 0 }};
+    const conductoresCount = {{ conductores|length if conductores else 0 }};
+    
+    animateNumber(document.getElementById('flotaCount'), 0, flotaCount, 1500);
+    animateNumber(document.getElementById('alertasCount'), 0, alertasCount, 1500);
+    animateNumber(document.getElementById('conductoresCount'), 0, conductoresCount, 1500);
+    
+    // ========== CARGAR ALERTAS ==========
+    async function cargarAlertas() {
+        const container = document.getElementById('alertasLista');
+        container.innerHTML = '<div class="text-center py-8 text-gray-500"><i class="fas fa-spinner fa-spin mr-2"></i> Cargando...</div>';
+        
+        try {
+            const response = await fetch('/api/alertas');
+            const data = await response.json();
+            
+            if (data.alertas && data.alertas.length > 0) {
+                let html = '';
+                data.alertas.forEach(alerta => {
+                    let estadoClass = '';
+                    let badgeClass = '';
+                    let badgeText = '';
+                    
+                    if (alerta.estado === 'vigente') {
+                        estadoClass = 'alert-green';
+                        badgeClass = 'badge-green';
+                        badgeText = 'VIGENTE';
+                    } else if (alerta.estado === 'proximo') {
+                        estadoClass = 'alert-yellow';
+                        badgeClass = 'badge-yellow';
+                        badgeText = 'PRÓXIMO';
+                    } else {
+                        estadoClass = 'alert-red';
+                        badgeClass = 'badge-red';
+                        badgeText = 'VENCIDO';
+                    }
+                    
+                    html += `
+                        <div class="alert-row ${estadoClass}">
+                            <div>
+                                <div class="alert-placa">${alerta.placa} - ${alerta.documento}</div>
+                                <div class="alert-message">Vence: ${alerta.vencimiento}</div>
+                            </div>
+                            <div>
+                                <span class="badge-status ${badgeClass}">${badgeText}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<div class="text-center py-8 text-gray-500"><i class="fas fa-check-circle text-emerald-400 text-3xl mb-2"></i><p>No hay alertas activas</p></div>';
             }
-        });
-    </script>
-</body>
-</html>
+        } catch (error) {
+            console.error('Error:', error);
+            container.innerHTML = '<div class="text-center py-8 text-red-400"><i class="fas fa-exclamation-triangle mr-2"></i> Error al cargar alertas</div>';
+        }
+    }
+    
+    // ========== CARGAR GASTOS ==========
+    async function cargarGastos() {
+        const container = document.getElementById('gastosContainer');
+        container.innerHTML = '<div class="text-center py-8 text-gray-500"><i class="fas fa-spinner fa-spin mr-2"></i> Cargando...</div>';
+        
+        try {
+            const response = await fetch('/api/gastos_totales');
+            const data = await response.json();
+            
+            if (data.gastos && data.gastos.length > 0) {
+                let html = '';
+                data.gastos.forEach(gasto => {
+                    html += `
+                        <div class="gasto-item">
+                            <div>
+                                <div class="gasto-placa">${gasto.placa}</div>
+                                <div class="text-gray-500 text-xs">Total acumulado</div>
+                            </div>
+                            <div class="gasto-monto">S/ ${parseFloat(gasto.total).toFixed(2)}</div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<div class="text-center py-8 text-gray-500"><i class="fas fa-wallet text-4xl mb-3 opacity-20"></i><p>No hay gastos registrados</p></div>';
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+    
+    // Cargar alertas al iniciar
+    cargarAlertas();
+</script>
+{% endblock %}

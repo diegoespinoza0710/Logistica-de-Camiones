@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Agregar Camión | APARCO CARGO{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/agregar_camion.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- ===== HEADER ===== -->
+    <div class="flex items-center gap-3 mb-6">
+        <a href="{{ url_for('index_camiones') }}" class="text-emerald-400 hover:text-emerald-300 transition">
+            <i class="fas fa-arrow-left text-xl"></i>
+        </a>
+        <div>
+            <h1 class="text-3xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+                <i class="fas fa-truck mr-3 text-emerald-400"></i>REGISTRAR NUEVA UNIDAD
+            </h1>
+            <p class="text-gray-400 text-sm mt-1">Complete todos los campos para agregar un nuevo camión a la flota</p>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('agregar_camion') }}">
+        <!-- ===== DATOS BÁSICOS ===== -->
+        <div class="form-section">
+            <h4><i class="fas fa-truck mr-2"></i> Datos básicos</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="form-label">Placa <span class="text-red-500">*</span></label>
+                    <input type="text" name="placa" class="form-control" placeholder="Ej: ABC-123" required>
+                </div>
+                <div>
+                    <label class="form-label">Modelo <span class="text-red-500">*</span></label>
+                    <input type="text" name="modelo" class="form-control" placeholder="Ej: Mercedes Benz" required>
+                </div>
+                <div>
+                    <label class="form-label">Conductor</label>
+                    <input type="text" name="conductor" class="form-control" placeholder="Nombre del conductor">
+                </div>
+                <div>
+                    <label class="form-label">Fecha adquisición</label>
+                    <input type="date" name="fecha_adquisicion" class="form-control">
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== DOCUMENTOS LEGALES ===== -->
+        <div class="form-section">
+            <h4><i class="fas fa-file-alt mr-2"></i> Documentos legales</h4>
+            <p class="text-gray-500 text-sm mb-4">Fechas de vencimiento de los documentos legales</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="form-label">SOAT</label>
+                    <input type="date" name="soat_vencimiento" class="form-control">
+                </div>
+                <div>
+                    <label class="form-label">Revisión técnica</label>
+                    <input type="date" name="revision_tecnica_vencimiento" class="form-control">
+                </div>
+                <div>
+                    <label class="form-label">Tarjeta propiedad</label>
+                    <input type="date" name="tarjeta_propiedad_vencimiento" class="form-control">
+                </div>
+                <div>
+                    <label class="form-label">Permiso circulación</label>
+                    <input type="date" name="permiso_circulacion_vencimiento" class="form-control">
+                </div>
+                <div>
+                    <label class="form-label">Habilitación vehicular</label>
+                    <input type="date" name="habilitacion_vehicular_vencimiento" class="form-control">
+                </div>
+                <div>
+                    <label class="form-label">Seguro vehicular</label>
+                    <input type="date" name="seguro_vehicular_vencimiento" class="form-control">
+                </div>
+                <div>
+                    <label class="form-label">Certificado gases</label>
+                    <input type="date" name="certificado_gases_vencimiento" class="form-control">
+                </div>
+                <div>
+                    <label class="form-label">Permiso MTC</label>
+                    <input type="date" name="permiso_mtc_vencimiento" class="form-control">
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MANTENIMIENTO PROGRAMADO ===== -->
+        <div class="form-section">
+            <h4><i class="fas fa-wrench mr-2"></i> Mantenimiento programado</h4>
+            <p class="text-gray-500 text-sm mb-4">Kilometraje de los últimos y próximos mantenimientos</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Aceite -->
+                <div class="mantenimiento-item">
+                    <label class="form-label text-emerald-400">🛢️ Cambio de aceite</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" name="km_ultimo_aceite" class="form-control" placeholder="Último (km)">
+                        <input type="number" name="km_proximo_aceite" class="form-control" placeholder="Próximo (km)">
+                    </div>
+                </div>
+                <!-- Filtros -->
+                <div class="mantenimiento-item">
+                    <label class="form-label text-blue-400">🔧 Cambio de filtros</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" name="km_ultimo_filtros" class="form-control" placeholder="Último (km)">
+                        <input type="number" name="km_proximo_filtros" class="form-control" placeholder="Próximo (km)">
+                    </div>
+                </div>
+                <!-- Llantas -->
+                <div class="mantenimiento-item">
+                    <label class="form-label text-yellow-400">🛞 Cambio de llantas</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" name="km_ultimo_llantas" class="form-control" placeholder="Último (km)">
+                        <input type="number" name="km_proximo_llantas" class="form-control" placeholder="Próximo (km)">
+                    </div>
+                </div>
+                <!-- Frenos -->
+                <div class="mantenimiento-item">
+                    <label class="form-label text-red-400">🛑 Cambio de frenos</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" name="km_ultimo_frenos" class="form-control" placeholder="Último (km)">
+                        <input type="number" name="km_proximo_frenos" class="form-control" placeholder="Próximo (km)">
+                    </div>
+                </div>
+                <!-- Preventivo -->
+                <div class="mantenimiento-item">
+                    <label class="form-label text-green-400">🔍 Mantenimiento preventivo</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" name="km_ultimo_preventivo" class="form-control" placeholder="Último (km)">
+                        <input type="number" name="km_proximo_preventivo" class="form-control" placeholder="Próximo (km)">
+                    </div>
+                </div>
+                <!-- Correctivo -->
+                <div class="mantenimiento-item">
+                    <label class="form-label text-orange-400">⚠️ Mantenimiento correctivo</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" name="km_ultimo_correctivo" class="form-control" placeholder="Último (km)">
+                        <input type="number" name="km_proximo_correctivo" class="form-control" placeholder="Próximo (km)">
+                    </div>
+                </div>
+                <!-- Alineamiento -->
+                <div class="mantenimiento-item">
+                    <label class="form-label text-purple-400">⚖️ Alineamiento y balanceo</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" name="km_ultimo_alineamiento" class="form-control" placeholder="Último (km)">
+                        <input type="number" name="km_proximo_alineamiento" class="form-control" placeholder="Próximo (km)">
+                    </div>
+                </div>
+                <!-- Batería -->
+                <div class="mantenimiento-item">
+                    <label class="form-label text-indigo-400">🔋 Cambio de batería</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" name="km_ultimo_bateria" class="form-control" placeholder="Último (km)">
+                        <input type="number" name="km_proximo_bateria" class="form-control" placeholder="Próximo (km)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== BOTONES ===== -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-6">
+            <button type="submit" class="btn-primary-custom w-full sm:w-auto px-8 py-3 text-lg">
+                <i class="fas fa-save mr-2"></i> GUARDAR CAMIÓN
+            </button>
+            <a href="{{ url_for('index_camiones') }}" class="btn-secondary-custom w-full sm:w-auto px-8 py-3 text-lg text-center">
+                <i class="fas fa-times mr-2"></i> CANCELAR
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

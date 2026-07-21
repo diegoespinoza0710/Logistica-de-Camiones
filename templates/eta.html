@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+
+{% block title %}ETA Inteligente | APARCO CARGO EXPRESS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/eta.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- ===== STATS CARDS ===== -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card">
+        <div class="flex items-center justify-between">
+            <div><i class="fas fa-brain text-3xl text-emerald-400"></i></div>
+            <div class="text-right">
+                <div class="text-gray-500 text-xs">Estado IA</div>
+                <div class="text-emerald-400 font-bold">✅ Activo</div>
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="flex items-center justify-between">
+            <div><i class="fas fa-database text-3xl text-emerald-400"></i></div>
+            <div class="text-right">
+                <div class="text-gray-500 text-xs">Viajes Entrenados</div>
+                <div class="text-white font-bold font-['Orbitron']" id="viajesEntrenados">{{ estado_eta.viajes_procesados if estado_eta else 0 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="flex items-center justify-between">
+            <div><i class="fas fa-chart-line text-3xl text-emerald-400"></i></div>
+            <div class="text-right">
+                <div class="text-gray-500 text-xs">Precisión</div>
+                <div class="text-yellow-400 font-bold">Aprendiendo...</div>
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="flex items-center justify-between">
+            <div><i class="fas fa-route text-3xl text-emerald-400"></i></div>
+            <div class="text-right">
+                <div class="text-gray-500 text-xs">Rutas Calculadas</div>
+                <div class="text-white font-bold font-['Orbitron']" id="total-rutas">0</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== LAYOUT PRINCIPAL ===== -->
+<div class="grid grid-cols-1 lg:grid-cols-7 gap-6 mb-6">
+    <!-- MAPA -->
+    <div class="lg:col-span-4 prediction-card">
+        <h4 class="text-emerald-400 font-['Orbitron'] text-lg mb-3 flex items-center gap-2">
+            <i class="fas fa-map"></i> Seleccionar Ruta en el Mapa
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+            <div>
+                <label class="form-label">📍 ORIGEN</label>
+                <div class="relative">
+                    <input type="text" id="origen" class="search-box" placeholder="Ej: Lima, Perú" autocomplete="off">
+                    <div id="origen-results" class="search-results hidden"></div>
+                </div>
+            </div>
+            <div>
+                <label class="form-label">🏁 DESTINO</label>
+                <div class="relative">
+                    <input type="text" id="destino" class="search-box" placeholder="Ej: Arequipa, Perú" autocomplete="off">
+                    <div id="destino-results" class="search-results hidden"></div>
+                </div>
+            </div>
+        </div>
+        <div id="map" class="h-80 md:h-96 rounded-xl border border-emerald-500/30"></div>
+        <div class="flex gap-2 mt-3">
+            <button class="btn-outline-custom" onclick="limpiarMapa()">
+                <i class="fas fa-trash-alt mr-1"></i>Limpiar
+            </button>
+            <button class="btn-outline-custom" onclick="centrarMapa()">
+                <i class="fas fa-location-dot mr-1"></i>Centrar
+            </button>
+        </div>
+        <div id="distance-card" class="distance-card hidden">
+            <div class="text-gray-500 text-xs">DISTANCIA APROXIMADA</div>
+            <h2 id="distancia-km" class="text-emerald-400 font-['Orbitron'] text-2xl">0 <span class="text-sm">km</span></h2>
+        </div>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div class="lg:col-span-3 prediction-card">
+        <h4 class="text-emerald-400 font-['Orbitron'] text-lg mb-3 flex items-center gap-2">
+            <i class="fas fa-sliders-h"></i> Parámetros del Viaje
+        </h4>
+        <div class="space-y-3">
+            <div>
+                <label class="form-label">🚛 UNIDAD / CAMIÓN</label>
+                <select id="camion_id" class="form-select-custom" required>
+                    <option value="">Seleccionar unidad...</option>
+                    {% for c in camiones %}
+                    <option value="{{ c.id }}">{{ c.placa }} - {{ c.modelo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="form-label">⚖️ PESO DE CARGA (TONELADAS)</label>
+                <input type="number" id="peso" class="form-control-custom" step="0.1" placeholder="Ej: 6" required>
+            </div>
+            <div>
+                <label class="form-label">🌤️ CONDICIÓN CLIMÁTICA</label>
+                <select id="clima" class="form-select-custom" required>
+                    <option value="1">☀️ Despejado</option>
+                    <option value="2">🌧️ Lluvia</option>
+                    <option value="3">⛈️ Tormenta</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label">🚗 NIVEL DE TRÁFICO</label>
+                <select id="trafico" class="form-select-custom" required>
+                    <option value="1">🟢 Bajo</option>
+                    <option value="2">🟡 Medio</option>
+                    <option value="3">🔴 Alto</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label">⏱️ VELOCIDAD PROMEDIO (KM/H)</label>
+                <select id="velocidad" class="form-select-custom">
+                    <option value="40">🐢 Lento: 40 km/h</option>
+                    <option value="60" selected>🚚 Normal: 60 km/h</option>
+                    <option value="80">⚡ Rápido: 80 km/h</option>
+                    <option value="100">🏎️ Muy rápido: 100 km/h</option>
+                </select>
+            </div>
+            <button class="btn-primary-custom" onclick="calcularETA()">
+                <i class="fas fa-calculator mr-2"></i>CALCULAR ETA
+            </button>
+            <div id="eta-resultado" class="eta-result-card hidden">
+                <div class="text-gray-500 text-xs">TIEMPO ESTIMADO DE LLEGADA</div>
+                <h1 id="eta-texto" class="text-emerald-400 font-['Orbitron'] text-2xl">--</h1>
+                <div class="text-gray-500 text-xs" id="eta-detalle"></div>
+            </div>
+            <div class="stat-mini">
+                <i class="fas fa-info-circle mr-1 text-emerald-400"></i>
+                <span class="text-gray-400">IA Predictiva</span>
+                <span class="text-gray-500 text-xs">- Aprende de cada cálculo</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== PANEL INFERIOR ===== -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="weather-panel">
+        <div class="time" id="currentTime">--:--:--</div>
+        <div class="date" id="currentDate">--/--/----</div>
+        <div id="weatherInfo"><i class="fas fa-cloud-sun mr-1"></i> <span id="weatherTemp">Cargando...</span></div>
+    </div>
+    <div class="hourglass-container">
+        <canvas id="hourglassCanvas" class="w-28 h-28 mx-auto cursor-grab active:cursor-grabbing"></canvas>
+        <p class="text-gray-500 text-xs mt-1">⏳ Reloj de Arena 3D</p>
+    </div>
+    <div>
+        <button class="btn-retrain" id="btnRetrain" onclick="retrainModel()">
+            <i class="fas fa-brain mr-2"></i> REENTRENAR IA
+        </button>
+    </div>
+</div>
+
+<!-- ===== HISTORIAL ===== -->
+<div class="glass-table-container">
+    <h4 class="text-emerald-400 font-['Orbitron'] text-lg mb-3 flex items-center gap-2">
+        <i class="fas fa-history"></i> Historial de Estimaciones
+    </h4>
+    <div class="overflow-x-auto">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>FECHA</th>
+                    <th>UNIDAD</th>
+                    <th>ORIGEN → DESTINO</th>
+                    <th>DISTANCIA</th>
+                    <th>CARGA</th>
+                    <th>ETA</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="historial-tbody">
+                <tr><td colspan="7" class="empty-state">No hay estimaciones</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+    // ========== RELOJ Y CLIMA ==========
+    function updateTime() { 
+        const now = new Date(); 
+        document.getElementById('currentTime').innerText = now.toLocaleTimeString('es-PE'); 
+        document.getElementById('currentDate').innerText = now.toLocaleDateString('es-PE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); 
+    }
+    setInterval(updateTime, 1000); 
+    updateTime();
+    
+    async function fetchWeather() {
+        try { 
+            const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-12.0464&longitude=-77.0428&current_weather=true'); 
+            const data = await res.json(); 
+            document.getElementById('weatherTemp').innerHTML = `${Math.round(data.current_weather.temperature)}°C`; 
+        }
+        catch(e) { document.getElementById('weatherTemp').innerHTML = '--°C'; }
+    }
+    fetchWeather();
+    
+    // ========== REENTRENAR ==========
+    async function retrainModel() {
+        const btn = document.getElementById('btnRetrain');
+        btn.classList.add('loading'); 
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>REENTRENANDO...';
+        try {
+            const res = await fetch('/retrain_eta_model', { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                alert('✅ Modelo reentrenado con ' + data.trips + ' viajes');
+                document.getElementById('viajesEntrenados').innerText = data.trips;
+            } else alert('⚠️ ' + (data.error || 'Error al reentrenar'));
+        } catch(e) { 
+            alert('❌ Error de conexión con el servidor ETA'); 
+        }
+        finally { 
+            btn.classList.remove('loading'); 
+            btn.innerHTML = '<i class="fas fa-brain mr-2"></i>REENTRENAR IA'; 
+        }
+    }
+    
+    // ========== RELOJ DE ARENA 3D ==========
+    (function() {
+        const canvas = document.getElementById('hourglassCanvas');
+        if(!canvas) return;
+        const scene = new THREE.Scene(); 
+        scene.background = null;
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+        camera.position.set(2, 2, 3); 
+        camera.lookAt(0, 0, 0);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+        renderer.setSize(120, 120);
+        
+        const topCone = new THREE.ConeGeometry(0.6, 1, 32);
+        const bottomCone = new THREE.ConeGeometry(0.6, 1, 32);
+        const material = new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.7, roughness: 0.3, transparent: true, opacity: 0.9 });
+        const topPart = new THREE.Mesh(topCone, material); 
+        topPart.position.y = 0.55; 
+        topPart.rotation.x = Math.PI;
+        const bottomPart = new THREE.Mesh(bottomCone, material); 
+        bottomPart.position.y = -0.55;
+        const connector = new THREE.CylinderGeometry(0.15, 0.15, 0.2, 8);
+        const connectorMesh = new THREE.Mesh(connector, new THREE.MeshStandardMaterial({ color: 0x059669, metalness: 0.8 }));
+        const hourglass = new THREE.Group();
+        hourglass.add(topPart); 
+        hourglass.add(bottomPart); 
+        hourglass.add(connectorMesh);
+        scene.add(hourglass);
+        
+        const particleCount = 200, 
+              particleGeo = new THREE.BufferGeometry(), 
+              positions = new Float32Array(particleCount * 3), 
+              velocities = [];
+        for(let i=0;i<particleCount;i++) { 
+            positions[i*3]=(Math.random()-0.5)*0.4; 
+            positions[i*3+1]=Math.random()*1.2-0.6; 
+            positions[i*3+2]=(Math.random()-0.5)*0.4; 
+            velocities.push(0.01+Math.random()*0.02); 
+        }
+        particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const particles = new THREE.Points(particleGeo, new THREE.PointsMaterial({ color: 0x34d399, size: 0.03 }));
+        hourglass.add(particles);
+        
+        const ambient = new THREE.AmbientLight(0x333333); 
+        scene.add(ambient);
+        const light = new THREE.DirectionalLight(0x10b981, 1); 
+        light.position.set(2, 3, 2); 
+        scene.add(light);
+        
+        let mouseX=0, mouseY=0, targetRotX=0, targetRotY=0;
+        canvas.addEventListener('mousemove', (e) => { 
+            const rect = canvas.getBoundingClientRect(); 
+            mouseX = (e.clientX - rect.left)/rect.width - 0.5; 
+            mouseY = (e.clientY - rect.top)/rect.height - 0.5; 
+            targetRotY = mouseX * 1.5; 
+            targetRotX = -mouseY * 1; 
+        });
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            hourglass.rotation.x += (targetRotX - hourglass.rotation.x) * 0.1;
+            hourglass.rotation.y += (targetRotY - hourglass.rotation.y) * 0.1;
+            const posAttr = particles.geometry.attributes.position;
+            const arr = posAttr.array;
+            for(let i=0;i<particleCount;i++) {
+                let y = arr[i*3+1] - velocities[i];
+                if(y < -0.6) { 
+                    y = 0.6; 
+                    arr[i*3] = (Math.random()-0.5)*0.4; 
+                    arr[i*3+2] = (Math.random()-0.5)*0.4; 
+                }
+                arr[i*3+1] = y;
+            }
+            posAttr.needsUpdate = true;
+            renderer.render(scene, camera);
+        }
+        animate();
+        window.addEventListener('resize', () => renderer.setSize(120, 120));
+    })();
+    
+    // ========== MAPA Y ETA ==========
+    let map, routingControl, origenCoords=null, destinoCoords=null;
+    let historial = [];
+    
+    function cargarHistorial() {
+        const guardado = localStorage.getItem('eta_historial');
+        if (guardado) {
+            historial = JSON.parse(guardado);
+            actualizarTablaHistorial();
+        }
+    }
+    
+    function guardarHistorial() {
+        localStorage.setItem('eta_historial', JSON.stringify(historial));
+    }
+    
+    function initMap() {
+        map = L.map('map').setView([-9.19, -75.015], 6);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { 
+            attribution: '© OpenStreetMap', 
+            subdomains: 'abcd', 
+            maxZoom: 19 
+        }).addTo(map);
+    }
+    
+    function dibujarRuta() {
+        if(routingControl) map.removeControl(routingControl);
+        routingControl = L.Routing.control({
+            waypoints: [L.latLng(origenCoords.lat, origenCoords.lng), L.latLng(destinoCoords.lat, destinoCoords.lng)],
+            routeWhileDragging: true,
+            lineOptions: { styles: [{color: '#10b981', weight: 4}] },
+            show: false,
+            addWaypoints: false,
+            fitSelectedRoutes: true
+        }).addTo(map);
+        routingControl.on('routesfound', e => {
+            const dist = e.routes[0].summary.totalDistance / 1000;
+            document.getElementById('distancia-km').innerHTML = Math.round(dist) + ' <span class="text-sm">km</span>';
+            document.getElementById('distance-card').classList.remove('hidden');
+            window.distanciaActual = Math.round(dist);
+        });
+    }
+    
+    function limpiarMapa() {
+        if(routingControl) map.removeControl(routingControl);
+        origenCoords = null;
+        destinoCoords = null;
+        document.getElementById('origen').value = '';
+        document.getElementById('destino').value = '';
+        document.getElementById('distance-card').classList.add('hidden');
+        document.getElementById('eta-resultado').classList.add('hidden');
+    }
+    
+    function centrarMapa() {
+        map.setView([-9.19, -75.015], 6);
+    }
+    
+    let searchTimeout;
+    function buscarLugar(q, tipo) {
+        clearTimeout(searchTimeout);
+        if(q.length < 3) {
+            document.getElementById(tipo + '-results').classList.add('hidden');
+            return;
+        }
+        searchTimeout = setTimeout(() => {
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}, Peru&limit=5`)
+                .then(res => res.json())
+                .then(data => {
+                    const div = document.getElementById(tipo + '-results');
+                    if(data.length) {
+                        div.innerHTML = data.map(item => `<div class="search-result-item" onclick="seleccionarLugar('${tipo}','${item.display_name.replace(/'/g, "\\'")}',${item.lat},${item.lon})"><i class="fas fa-map-marker-alt mr-2"></i>${item.display_name.substring(0,55)}...</div>`).join('');
+                        div.classList.remove('hidden');
+                    } else div.classList.add('hidden');
+                });
+        }, 500);
+    }
+    
+    function seleccionarLugar(tipo, nombre, lat, lon) {
+        document.getElementById(tipo).value = nombre;
+        document.getElementById(tipo + '-results').classList.add('hidden');
+        if(tipo === 'origen') origenCoords = {lat: parseFloat(lat), lng: parseFloat(lon)};
+        else destinoCoords = {lat: parseFloat(lat), lng: parseFloat(lon)};
+        if(origenCoords && destinoCoords) dibujarRuta();
+        map.setView([parseFloat(lat), parseFloat(lon)], 8);
+    }
+    
+    async function calcularETA() {
+        const camion_id = document.getElementById('camion_id').value;
+        const distancia = window.distanciaActual;
+        const peso = document.getElementById('peso').value;
+        const clima = document.getElementById('clima').value;
+        const trafico = document.getElementById('trafico').value;
+        const velocidad = document.getElementById('velocidad').value;
+        const origen = document.getElementById('origen').value;
+        const destino = document.getElementById('destino').value;
+        
+        if(!camion_id || !distancia || !peso || !origen || !destino) {
+            alert('⚠️ Completa todos los campos: Origen, Destino, Camión y Peso');
+            return;
+        }
+        
+        const tiempoBase = Math.round((distancia / velocidad) * 60);
+        
+        try {
+            const response = await fetch('/estimar_eta_api', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    distancia_km: distancia,
+                    tiempo_base_minutos: tiempoBase,
+                    peso_carga_toneladas: parseFloat(peso),
+                    clima: parseInt(clima),
+                    trafico: parseInt(trafico)
+                })
+            });
+            
+            const data = await response.json();
+            
+            if(data.texto && !data.error) {
+                document.getElementById('eta-texto').innerHTML = data.texto;
+                document.getElementById('eta-detalle').innerHTML = `Basado en ${data.viajes_procesados || 0} viajes entrenados`;
+                document.getElementById('eta-resultado').classList.remove('hidden');
+                
+                const nuevaEstimacion = {
+                    fecha: new Date().toLocaleString(),
+                    camion: document.querySelector(`#camion_id option[value="${camion_id}"]`).textContent,
+                    origen: origen.substring(0, 20),
+                    destino: destino.substring(0, 20),
+                    distancia: distancia + ' km',
+                    peso: peso + ' t',
+                    eta: data.texto
+                };
+                historial.unshift(nuevaEstimacion);
+                guardarHistorial();
+                actualizarTablaHistorial();
+            } else {
+                throw new Error(data.error || 'Error en la predicción');
+            }
+        } catch(error) {
+            console.error('Error ETA:', error);
+            const tiempoTotal = Math.round(tiempoBase * (1 + (trafico-1)*0.15 + (clima-1)*0.1));
+            const texto = `${Math.floor(tiempoTotal / 60)}h ${tiempoTotal % 60}min`;
+            document.getElementById('eta-texto').innerHTML = texto;
+            document.getElementById('eta-detalle').innerHTML = 'Estimación base (sin conexión IA)';
+            document.getElementById('eta-resultado').classList.remove('hidden');
+            
+            const nuevaEstimacion = {
+                fecha: new Date().toLocaleString(),
+                camion: document.querySelector(`#camion_id option[value="${camion_id}"]`).textContent,
+                origen: origen.substring(0, 20),
+                destino: destino.substring(0, 20),
+                distancia: distancia + ' km',
+                peso: peso + ' t',
+                eta: texto
+            };
+            historial.unshift(nuevaEstimacion);
+            guardarHistorial();
+            actualizarTablaHistorial();
+        }
+    }
+    
+    function actualizarTablaHistorial() {
+        const tbody = document.getElementById('historial-tbody');
+        if(historial.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No hay estimaciones</td></tr>';
+            document.getElementById('total-rutas').innerText = '0';
+            return;
+        }
+        tbody.innerHTML = historial.map((item, idx) => `
+            <tr>
+                <td class="text-gray-500 text-sm">${item.fecha}</td>
+                <td class="font-bold text-emerald-400">${item.camion}</td>
+                <td class="text-sm text-gray-300">${item.origen} → ${item.destino}</td>
+                <td class="text-gray-300">${item.distancia}</td>
+                <td class="text-gray-300">${item.peso}</td>
+                <td class="text-emerald-400 font-bold font-['Orbitron']">${item.eta}</td>
+                <td><button class="action-btn-neon" onclick="eliminarHistorial(${idx})"><i class="fas fa-trash-alt"></i></button></td>
+            </tr>
+        `).join('');
+        document.getElementById('total-rutas').innerText = historial.length;
+    }
+    
+    function eliminarHistorial(idx) {
+        historial.splice(idx, 1);
+        guardarHistorial();
+        actualizarTablaHistorial();
+    }
+    
+    document.getElementById('origen').addEventListener('input', e => buscarLugar(e.target.value, 'origen'));
+    document.getElementById('destino').addEventListener('input', e => buscarLugar(e.target.value, 'destino'));
+    document.addEventListener('click', e => {
+        if(!e.target.closest('.search-box') && !e.target.closest('.search-results')) {
+            document.querySelectorAll('.search-results').forEach(el => el.classList.add('hidden'));
+        }
+    });
+    
+    cargarHistorial();
+    initMap();
+</script>
+{% endblock %}

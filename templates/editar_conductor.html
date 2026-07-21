@@ -1,66 +1,137 @@
 {% extends "base.html" %}
 
-{% block title %}Editar Conductor | APARCO CARGO{% endblock %}
+{% block title %}Editar Conductor | APARCO CARGO EXPRESS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/editar_conductor.css') }}">
+{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center animate__animated animate__fadeIn">
-    <div class="col-lg-8">
-        <div class="card-dashboard p-5">
-            <h2 class="page-title-futuristic text-center mb-5">ACTUALIZAR PERSONAL</h2>
-            
-            <form action="{{ url_for('editar_conductor', id=conductor['id']) }}" method="POST">
-                <div class="row g-4">
-                    <div class="col-md-12">
-                        <label class="form-label text-dim small text-uppercase">Nombre Completo</label>
+<div class="max-w-6xl mx-auto">
+    <!-- ===== HEADER ===== -->
+    <div class="flex items-center gap-3 mb-6">
+        <a href="{{ url_for('conductores') }}" class="text-emerald-400 hover:text-emerald-300 transition">
+            <i class="fas fa-arrow-left text-xl"></i>
+        </a>
+        <div>
+            <h1 class="text-3xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+                <i class="fas fa-edit mr-3 text-emerald-400"></i>EDITAR CONDUCTOR
+            </h1>
+            <p class="text-gray-400 text-sm mt-1">Modificar los datos del conductor</p>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <!-- ===== INFO DEL CONDUCTOR ===== -->
+        <div class="info-alert">
+            <i class="fas fa-info-circle mr-2 text-emerald-400"></i>
+            <span class="text-gray-400">Editando conductor:</span>
+            <strong class="text-emerald-400">{{ conductor['nombre'] }}</strong>
+            <span class="text-gray-400">| DNI:</span>
+            <strong class="text-white">{{ conductor['dni'] }}</strong>
+        </div>
+
+        <form method="POST">
+            <!-- ===== DATOS PERSONALES ===== -->
+            <div class="form-section">
+                <h4><i class="fas fa-user mr-2"></i>DATOS PERSONALES</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="form-label">Nombre Completo <span class="text-red-500">*</span></label>
                         <input type="text" name="nombre" class="form-control" value="{{ conductor['nombre'] }}" required>
                     </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase">DNI / Identificación</label>
+                    <div>
+                        <label class="form-label">DNI <span class="text-red-500">*</span></label>
                         <input type="text" name="dni" class="form-control" value="{{ conductor['dni'] }}" required>
                     </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase">N° de Licencia</label>
-                        <input type="text" name="licencia" class="form-control" value="{{ conductor['licencia'] }}" required>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase">Categoría</label>
-                        <select name="categoria" class="form-select" required>
-                            <option value="A-I" {% if conductor['categoria'] == 'A-I' %}selected{% endif %}>A-I</option>
-                            <option value="A-IIa" {% if conductor['categoria'] == 'A-IIa' %}selected{% endif %}>A-IIa</option>
-                            <option value="A-IIb" {% if conductor['categoria'] == 'A-IIb' %}selected{% endif %}>A-IIb</option>
-                            <option value="A-IIIa" {% if conductor['categoria'] == 'A-IIIa' %}selected{% endif %}>A-IIIa</option>
-                            <option value="A-IIIb" {% if conductor['categoria'] == 'A-IIIb' %}selected{% endif %}>A-IIIb</option>
-                            <option value="A-IIIc" {% if conductor['categoria'] == 'A-IIIc' %}selected{% endif %}>A-IIIc</option>
-                            <option value="A4" {% if conductor['categoria'] == 'A4' %}selected{% endif %}>A4 (Maquinaria)</option>
-                            <option value="C" {% if conductor['categoria'] == 'C' %}selected{% endif %}>C (Moto/Otros)</option>
-                        </select>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase">Teléfono</label>
+                    <div>
+                        <label class="form-label">Teléfono <span class="text-red-500">*</span></label>
                         <input type="text" name="telefono" class="form-control" value="{{ conductor['telefono'] }}" required>
                     </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase">Vencimiento Licencia</label>
+                    <div class="md:col-span-2">
+                        <label class="form-label">Dirección</label>
+                        <input type="text" name="direccion" class="form-control" value="{{ conductor['direccion'] or '' }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== DOCUMENTOS PERSONALES ===== -->
+            <div class="form-section">
+                <h4><i class="fas fa-id-card mr-2"></i>DOCUMENTOS PERSONALES</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="form-label">Licencia de Conducir <span class="text-red-500">*</span></label>
+                        <input type="text" name="licencia" class="form-control" value="{{ conductor['licencia'] }}" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Categoría <span class="text-red-500">*</span></label>
+                        <select name="categoria" class="form-select" required>
+                            <option value="A-I" {% if conductor.categoria == 'A-I' %}selected{% endif %}>A-I</option>
+                            <option value="A-IIa" {% if conductor.categoria == 'A-IIa' %}selected{% endif %}>A-IIa</option>
+                            <option value="A-IIb" {% if conductor.categoria == 'A-IIb' %}selected{% endif %}>A-IIb</option>
+                            <option value="A-IIIa" {% if conductor.categoria == 'A-IIIa' %}selected{% endif %}>A-IIIa</option>
+                            <option value="A-IIIb" {% if conductor.categoria == 'A-IIIb' %}selected{% endif %}>A-IIIb</option>
+                            <option value="A-IIIc" {% if conductor.categoria == 'A-IIIc' %}selected{% endif %}>A-IIIc</option>
+                            <option value="A4" {% if conductor.categoria == 'A4' %}selected{% endif %}>A4 (Maquinaria)</option>
+                            <option value="C" {% if conductor.categoria == 'C' %}selected{% endif %}>C (Moto/Otros)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Vencimiento Licencia <span class="text-red-500">*</span></label>
                         <input type="date" name="vencimiento" class="form-control" value="{{ conductor['vencimiento'] }}" required>
                     </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase">Dirección</label>
-                        <input type="text" name="direccion" class="form-control" value="{{ conductor['direccion'] }}">
+                </div>
+            </div>
+
+            <!-- ===== CERTIFICADOS Y EXÁMENES ===== -->
+            <div class="form-section">
+                <h4><i class="fas fa-file-alt mr-2"></i>CERTIFICADOS Y EXÁMENES</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="form-label">Examen Médico</label>
+                        <input type="date" name="examen_medico" class="form-control" value="{{ conductor['examen_medico'] or '' }}">
+                    </div>
+                    <div>
+                        <label class="form-label">Examen Psicológico</label>
+                        <input type="date" name="examen_psicologico" class="form-control" value="{{ conductor['examen_psicologico'] or '' }}">
+                    </div>
+                    <div>
+                        <label class="form-label">Manejo Defensivo</label>
+                        <input type="date" name="manejo_defensivo" class="form-control" value="{{ conductor['manejo_defensivo'] or '' }}">
+                    </div>
+                    <div>
+                        <label class="form-label">Curso MATPEL</label>
+                        <input type="date" name="curso_matpel" class="form-control" value="{{ conductor['curso_matpel'] or '' }}">
+                    </div>
+                    <div>
+                        <label class="form-label">Primeros Auxilios</label>
+                        <input type="date" name="primeros_auxilios" class="form-control" value="{{ conductor['primeros_auxilios'] or '' }}">
+                    </div>
+                    <div>
+                        <label class="form-label">Manejo de Extintores</label>
+                        <input type="date" name="manejo_extintores" class="form-control" value="{{ conductor['manejo_extintores'] or '' }}">
+                    </div>
+                    <div>
+                        <label class="form-label">Inducción de Seguridad</label>
+                        <input type="date" name="induccion_seguridad" class="form-control" value="{{ conductor['induccion_seguridad'] or '' }}">
+                    </div>
+                    <div>
+                        <label class="form-label">Capacitación Anual</label>
+                        <input type="date" name="capacitacion_anual" class="form-control" value="{{ conductor['capacitacion_anual'] or '' }}">
                     </div>
                 </div>
+            </div>
 
-                <div class="mt-5 d-flex gap-3 justify-content-end">
-                    <a href="{{ url_for('conductores') }}" class="btn btn-outline-secondary px-4">CANCELAR</a>
-                    <button type="submit" class="btn btn-primary px-5">GUARDAR CAMBIOS</button>
-                </div>
-            </form>
-        </div>
+            <!-- ===== BOTONES ===== -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-6">
+                <button type="submit" class="btn-primary-custom w-full sm:w-auto px-8 py-3 text-lg">
+                    <i class="fas fa-save mr-2"></i> GUARDAR CAMBIOS
+                </button>
+                <a href="{{ url_for('conductores') }}" class="btn-secondary-custom w-full sm:w-auto px-8 py-3 text-lg text-center">
+                    <i class="fas fa-times mr-2"></i> CANCELAR
+                </a>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

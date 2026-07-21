@@ -1,58 +1,92 @@
 {% extends "base.html" %}
 
-{% block title %}Editar Gasto | APARCO CARGO{% endblock %}
+{% block title %}Editar Gasto | APARCO CARGO EXPRESS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/editar_gasto.css') }}">
+{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center animate__animated animate__fadeIn">
-    <div class="col-lg-8">
-        <div class="card-dashboard p-5">
-            <h2 class="page-title-futuristic text-center mb-5">EDITAR TRANSACCIÓN</h2>
-            
-            <form method="POST">
-                <div class="row g-4">
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase">Unidad / Camión</label>
-                        <select name="camion_id" class="form-select" required>
-                            {% for c in camiones %}
-                            <option value="{{ c.id }}" {% if c.id == gasto.camion_id %}selected{% endif %}>
-                                {{ c.placa }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase">Fecha</label>
-                        <input type="date" name="fecha" class="form-control" value="{{ gasto.fecha }}" required>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase">Tipo de Gasto</label>
-                        <select name="tipo" class="form-select" required>
-                            {% set tipos = ['Combustible', 'Repuesto', 'Reparación', 'Seguro', 'Otros'] %}
-                            {% for t in tipos %}
-                            <option value="{{ t }}" {% if t == gasto.tipo %}selected{% endif %}>{{ t }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label text-dim small text-uppercase">Monto (S/)</label>
-                        <input type="number" step="0.01" name="monto" class="form-control" value="{{ gasto.monto }}" required>
-                    </div>
-                    
-                    <div class="col-md-12">
-                        <label class="form-label text-dim small text-uppercase">Descripción</label>
-                        <textarea name="descripcion" class="form-control" rows="3">{{ gasto.descripcion }}</textarea>
-                    </div>
-                </div>
-
-                <div class="mt-5 d-flex gap-3 justify-content-end">
-                    <a href="{{ url_for('gastos') }}" class="btn btn-outline-secondary px-4">CANCELAR</a>
-                    <button type="submit" class="btn btn-primary px-5">ACTUALIZAR GASTO</button>
-                </div>
-            </form>
+<div class="max-w-3xl mx-auto">
+    <!-- ===== HEADER ===== -->
+    <div class="flex items-center gap-3 mb-6">
+        <a href="{{ url_for('gastos') }}" class="text-emerald-400 hover:text-emerald-300 transition">
+            <i class="fas fa-arrow-left text-xl"></i>
+        </a>
+        <div>
+            <h1 class="text-3xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+                <i class="fas fa-edit mr-3 text-emerald-400"></i>EDITAR TRANSACCIÓN
+            </h1>
+            <p class="text-gray-400 text-sm mt-1">Modificar los datos del gasto</p>
         </div>
+    </div>
+
+    <div class="form-container">
+        <!-- ===== INFO DEL GASTO ===== -->
+        <div class="info-alert">
+            <i class="fas fa-info-circle mr-2 text-emerald-400"></i>
+            <span class="text-gray-400">Editando gasto tipo:</span>
+            <strong class="text-emerald-400">{{ gasto.tipo }}</strong>
+            <span class="text-gray-400">| Monto original:</span>
+            <strong class="text-yellow-400">S/ {{ "{:,.2f}".format(gasto.monto) }}</strong>
+        </div>
+
+        <form method="POST">
+            <!-- ===== UNIDAD Y FECHA ===== -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label class="form-label">🚛 UNIDAD / CAMIÓN <span class="text-red-500">*</span></label>
+                    <select name="camion_id" class="form-select" required>
+                        {% for c in camiones %}
+                        <option value="{{ c.id }}" {% if c.id == gasto.camion_id %}selected{% endif %}>
+                            {{ c.placa }} - {{ c.modelo }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📅 FECHA <span class="text-red-500">*</span></label>
+                    <input type="date" name="fecha" class="form-control" value="{{ gasto.fecha }}" required>
+                </div>
+            </div>
+
+            <!-- ===== TIPO Y MONTO ===== -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label class="form-label">🏷️ TIPO DE GASTO <span class="text-red-500">*</span></label>
+                    <select name="tipo" class="form-select" required>
+                        <option value="Combustible" {% if gasto.tipo == 'Combustible' %}selected{% endif %}>⛽ Combustible</option>
+                        <option value="Mantenimiento" {% if gasto.tipo == 'Mantenimiento' %}selected{% endif %}>🔧 Mantenimiento</option>
+                        <option value="Repuesto" {% if gasto.tipo == 'Repuesto' %}selected{% endif %}>🛠️ Repuesto</option>
+                        <option value="Reparación" {% if gasto.tipo == 'Reparación' %}selected{% endif %}>🔩 Reparación</option>
+                        <option value="Seguro" {% if gasto.tipo == 'Seguro' %}selected{% endif %}>🛡️ Seguro</option>
+                        <option value="Peaje" {% if gasto.tipo == 'Peaje' %}selected{% endif %}>🛣️ Peaje</option>
+                        <option value="Lavado" {% if gasto.tipo == 'Lavado' %}selected{% endif %}>🧼 Lavado</option>
+                        <option value="Otros" {% if gasto.tipo == 'Otros' %}selected{% endif %}>📋 Otros</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">💰 MONTO (S/) <span class="text-red-500">*</span></label>
+                    <input type="number" step="0.01" name="monto" class="form-control" value="{{ gasto.monto }}" required>
+                </div>
+            </div>
+
+            <!-- ===== DESCRIPCIÓN ===== -->
+            <div class="form-group">
+                <label class="form-label">📝 DESCRIPCIÓN</label>
+                <textarea name="descripcion" class="form-control" rows="3" placeholder="Detalles del gasto...">{{ gasto.descripcion or '' }}</textarea>
+            </div>
+
+            <!-- ===== BOTONES ===== -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 mt-6">
+                <a href="{{ url_for('gastos') }}" class="btn-secondary-custom w-full sm:w-auto px-6 py-3 text-center">
+                    <i class="fas fa-times mr-2"></i> CANCELAR
+                </a>
+                <button type="submit" class="btn-primary-custom w-full sm:w-auto px-8 py-3">
+                    <i class="fas fa-save mr-2"></i> ACTUALIZAR GASTO
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

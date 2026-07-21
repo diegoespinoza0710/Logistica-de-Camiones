@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Gasto | APARCO CARGO EXPRESS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/agregar_gasto.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <!-- ===== HEADER ===== -->
+    <div class="flex items-center gap-3 mb-6">
+        <a href="{{ url_for('gastos') }}" class="text-emerald-400 hover:text-emerald-300 transition">
+            <i class="fas fa-arrow-left text-xl"></i>
+        </a>
+        <div>
+            <h1 class="text-3xl font-['Orbitron'] font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-emerald-600">
+                <i class="fas fa-dollar-sign mr-3 text-emerald-400"></i>REGISTRAR GASTO
+            </h1>
+            <p class="text-gray-400 text-sm mt-1">Complete los datos del gasto realizado</p>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <form method="POST">
+            <!-- ===== UNIDAD ===== -->
+            <div class="form-group">
+                <label class="form-label">🚛 UNIDAD / CAMIÓN <span class="text-red-500">*</span></label>
+                <select name="camion_id" class="form-select" required>
+                    <option value="" disabled selected>Seleccione una unidad...</option>
+                    {% for c in camiones %}
+                    <option value="{{ c.id }}">{{ c.placa }} - {{ c.modelo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- ===== FECHA Y TIPO ===== -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label class="form-label">📅 FECHA <span class="text-red-500">*</span></label>
+                    <input type="date" name="fecha" class="form-control" value="{{ now }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🏷️ TIPO DE GASTO <span class="text-red-500">*</span></label>
+                    <select name="tipo" class="form-select" required>
+                        <option value="Combustible">⛽ Combustible</option>
+                        <option value="Mantenimiento">🔧 Mantenimiento</option>
+                        <option value="Repuesto">🛠️ Repuesto</option>
+                        <option value="Reparación">🔩 Reparación</option>
+                        <option value="Seguro">🛡️ Seguro</option>
+                        <option value="Peaje">🛣️ Peaje</option>
+                        <option value="Lavado">🧼 Lavado</option>
+                        <option value="Otros">📋 Otros</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ===== MONTO Y DESCRIPCIÓN ===== -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="form-group">
+                    <label class="form-label">💰 MONTO (S/) <span class="text-red-500">*</span></label>
+                    <input type="number" step="0.01" name="monto" class="form-control" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📝 DESCRIPCIÓN</label>
+                    <input type="text" name="descripcion" class="form-control" placeholder="Ej: Cambio de aceite, combustible, etc.">
+                </div>
+            </div>
+
+            <!-- ===== BOTONES ===== -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-6">
+                <button type="submit" class="btn-primary-custom w-full sm:w-auto px-8 py-3 text-lg">
+                    <i class="fas fa-save mr-2"></i> GUARDAR GASTO
+                </button>
+                <a href="{{ url_for('gastos') }}" class="btn-secondary-custom w-full sm:w-auto px-8 py-3 text-lg text-center">
+                    <i class="fas fa-times mr-2"></i> CANCELAR
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
